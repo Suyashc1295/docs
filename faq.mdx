@@ -5,7 +5,7 @@ sidebarTitle: "FAQs"
 keywords: ["hireotto faq", "hireotto faqs"]
 ---
 
-HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google Search Console, Google Analytics 4, and LinkedIn Ads through remote MCP servers. Google Ads supports reporting and user-directed account changes. Tag Manager and Search Console are read-only. GA4 is a read-only beta. LinkedIn Ads beta supports selected read and draft-first write workflows where access is enabled. HireOtto does not make changes on its own.
+HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google Search Console, Google Analytics 4, and LinkedIn Ads through remote MCP servers. Google Ads supports reporting and user-directed account changes. Search Console supports reporting, URL indexing inspection, and property and sitemap management. Tag Manager is read-only. GA4 is a read-only beta. LinkedIn Ads beta supports selected read and draft-first write workflows where access is enabled. HireOtto does not make changes on its own.
 
 ## About HireOtto
 
@@ -39,7 +39,7 @@ HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google
   </Accordion>
 
   <Accordion title="What access does each server request?">
-    Google Ads requests access that can support both reporting and the user-directed changes available in HireOtto. Tag Manager, Search Console, and GA4 use read-only access. LinkedIn Ads supports reporting and selected draft-first actions where access is enabled, subject to the connected ad-account role and LinkedIn Page permissions. A read-only server or role cannot create, edit, delete, or publish resources.
+        Google Ads requests access that can support both reporting and the user-directed changes available in HireOtto. Search Console uses separate Google authorization that supports reporting and property and sitemap management. Tag Manager and GA4 currently provide read-only workflows. LinkedIn Ads supports reporting and selected draft-first actions where access is enabled, subject to the connected ad-account role and LinkedIn Page permissions. Supported writes remain subject to platform permissions and validation.
   </Accordion>
 
   <Accordion title="Why do I have to authorize each product separately?">
@@ -91,15 +91,31 @@ HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google
 
 <AccordionGroup>
   <Accordion title="Is Search Console still in beta?">
-    No. The Search Console server is available now and is read-only.
+    No. Search Console is available across all current HireOtto plans and supports all ten methods of the standard Google Search Console API.
   </Accordion>
 
   <Accordion title="What can the Search Console server do?">
-    It can list accessible properties and sitemaps, inspect a URL's index status, and query organic search performance by dimensions such as query, page, country, device, date, hour, and search appearance. Performance results can be returned inline and, when requested, exported to CSV.
+    It can analyze organic search performance, track page-level rankings, inspect URL indexing, discover and manage properties and sitemaps, and export reports to CSV. Reporting includes native branded classification on eligible properties, multimodal search, multi-country and multi-device filters, and fresh daily and hourly data.
+  </Accordion>
+
+  <Accordion title="Do I need a separate Search Console MCP server?">
+    No. Search Console is part of HireOtto's Google Ads MCP server at `https://googleads.hireotto.com/mcp`. Connect the server and authorize Search Console separately. If you already use HireOtto for Google Ads, you do not need to add another server.
+  </Accordion>
+
+  <Accordion title="Can I track organic keyword rankings with Claude or ChatGPT?">
+    Yes. Ask your AI assistant to track organic search rankings for a specific page URL and compare performance across finalized reporting periods. HireOtto includes a built-in rank tracking skill for compatible clients, including Claude. ChatGPT can use the underlying reporting tools when native skill retrieval is unavailable.
+  </Accordion>
+
+  <Accordion title="Can HireOtto submit sitemaps or request Google indexing?">
+    HireOtto can submit and remove sitemaps and inspect Google's indexed information for a URL. It cannot request indexing or perform live URL tests. Sitemap submission does not guarantee indexing. Destructive operations require explicit confirmation.
+  </Accordion>
+
+  <Accordion title="Can HireOtto report on Google AI search visibility?">
+    HireOtto supports multimodal search reporting, including Google Lens and Circle to Search. Dedicated generative AI search reporting is separate and will be supported when the relevant capabilities become available through Google's API.
   </Accordion>
 
   <Accordion title="Are Search Console results complete?">
-    Not always. Google may return top rows rather than every possible row, and recent data can be incomplete. Finalized reporting is the default. For stable analysis, end the date range at yesterday or earlier unless you explicitly need fresher data.
+    Not always. Google may return top rows rather than every possible row, and recent data can be incomplete. Finalized reporting is the default. HireOtto also supports pagination and preserves available daily and hourly data completeness indicators.
   </Accordion>
 </AccordionGroup>
 

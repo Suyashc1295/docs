@@ -20,13 +20,13 @@ Each HireOtto server exposes a defined set of tools. Access is limited by the Hi
 | Google Ads | Available | Report, analyze, research, audit, create, and update supported Google Ads entities | Read and supported writes |
 | LinkedIn Ads | Available | Inspect Campaign Manager, report performance and professional demographics, research targeting, manage supported images, create drafts, and make selected updates | Read and selected writes |
 | Google Tag Manager | Available | Inspect accounts, containers, workspaces, tags, triggers, variables, folders, and tag wiring; scan public pages for tracking signals | Read-only |
-| Google Search Console | Available | Discover properties, query organic performance, list sitemaps, and inspect Google's indexed information for URLs | Read-only |
+| Google Search Console | Available | Query organic performance, track page rankings, inspect URL indexing, and manage properties and sitemaps | Read and supported writes |
 | Google Analytics 4 | Beta | Discover properties, inspect configuration and metadata, check field compatibility, and run standard or realtime reports | Read-only |
 
 Google Ads and Search Console share one HireOtto endpoint, but Google treats them as separate services. Connecting Google Ads does not grant Search Console access; authorize Search Console separately when you need organic-search data.
 
 <Warning>
-  A server's write capability is not permission to make every possible platform change. HireOtto supports specific actions, while Google Ads and LinkedIn still enforce account roles, object state, policy, validation, and other platform rules. Review the exact account, object, current value, and proposed value before approving a consequential edit.
+  A server's write capability is not permission to make every possible platform change. HireOtto supports specific actions, while connected platforms enforce account roles, resource permissions, policy, validation, and other platform rules. Review the exact account or property, target resource, and proposed change before approving a consequential edit. Search Console property and sitemap removal requires explicit confirmation.
 </Warning>
 
 ## How it works

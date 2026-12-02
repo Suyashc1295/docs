@@ -13,7 +13,7 @@ HireOtto connects your AI client to the Google Ads accounts you authorize. Use t
 - Audit safely: daily operations, weekly optimization, and account health audits are read-only and available on the Agency plan.
 - Verify every write: name the customer ID and affected entities, review the proposed values, approve the change, and read the live setting back after the tool finishes.
 
-Your Google Ads role still controls what the connected account can read or change. Search Console uses a separate Google permission and remains read-only.
+Your Google Ads role still controls what the connected account can read or change. Search Console uses separate Google authorization and supports organic search reporting, URL indexing inspection, and property and sitemap management.
 
 ## Account discovery
 
@@ -1405,9 +1405,9 @@ Run an account health audit for customer 123-456-7890. Compare the last 90 days 
 
 ## Google Search Console
 
-Analyze organic search data and URL indexing from Google Search Console.
+Analyze organic search performance, track page-level rankings, inspect URL indexing, and manage Search Console properties and sitemaps from the same MCP server used for Google Ads.
 
-Before using Search Console tools, connect Search Console:
+Before using Search Console tools, authorize Search Console separately:
 
 ```text
 Connect my Google Search Console account.
@@ -1415,37 +1415,59 @@ Connect my Google Search Console account.
 
 ### What you can do
 
-- List Search Console properties available to your connected Google account
-- Pull organic query reports
-- Review page performance
-- Break down results by country, device, date, hour, or search appearance
-- Export Search Console data to CSV
-- Check whether a URL is indexed in Google
-- List submitted sitemaps
+- Discover accessible Search Console properties and permission levels
+- Analyze organic query and page performance
+- Compare page-level keyword rankings across reporting periods
+- Analyze branded and non-branded performance on eligible properties
+- Analyze multimodal search performance
+- Filter reports across multiple countries and devices
+- Retrieve aggregate, daily, and hourly reporting data
+- Paginate results and export reports to CSV
+- Inspect Google's indexed version of a URL
+- Discover and manage properties and sitemap submissions
+
+### Available tools
+
+| Tool | Purpose |
+| --- | --- |
+| `authenticate_search_console` | Authorize Search Console separately |
+| `search_console_resources` | Discover properties, inspect sitemaps, and check URL indexing |
+| `get_search_console_performance` | Retrieve organic search performance reports |
+| `update_search_console_resources` | Add or remove properties and submit or remove sitemaps |
 
 ### Example prompts
 
 ```text
-Show me the Search Console sites I have access to.
+Show me the Search Console properties I have access to.
 ```
 
 ```text
-Show me the top organic search queries for the last 28 days. Include a CSV export.
+Track organic search rankings for https://example.com/product and tell me what changed this week.
 ```
 
 ```text
-Show me page performance for the last 28 days split by country and device. Give me the top pages inline and export the full data.
+Compare branded and non-branded search performance over the last 28 finalized days using Google's native branded classification.
 ```
 
 ```text
-Show me organic queries in the US for the last 28 days. I want clicks, impressions, CTR and average position.
+Compare my organic search visibility in the US, India, and UK across desktop and mobile.
 ```
 
 ```text
 Check if https://www.example.com/pricing is indexed in Google.
 ```
 
-For setup and workflow details, see [Google Search Console MCP reporting](/guides/google-search-console).
+```text
+Check whether https://example.com/sitemap.xml is submitted. If it is missing, submit it and verify the resulting sitemap record.
+```
+
+Property and sitemap deletion requires explicit user approval. HireOtto cannot request indexing, perform a live URL test, or bypass Google permissions.
+
+For setup, see the [Search Console quickstart](/search-console/quickstart).
+
+For reporting workflows, see the [Search Console reporting guide](/guides/google-search-console).
+
+For the complete Search Console tool reference, see [Search Console MCP tools](/search-console/tools-reference).
 
 ---
 
@@ -1454,7 +1476,7 @@ For setup and workflow details, see [Google Search Console MCP reporting](/guide
 - Account access: HireOtto only sees Google Ads accounts available to the Google identity you connect. The user’s Google Ads role determines whether a write can succeed.
 - Customer IDs: use the ten-digit customer ID without guessing. Manager-account access does not remove the need to target the intended client account.
 - Audit access: daily operations, weekly optimization, and account health audits are Agency-plan features and are always read-only.
-- Search Console: Search Console tools require separate authorization and remain read-only.
+- Search Console: Search Console tools require separate authorization. Reporting, property management, and sitemap management remain subject to the connected Google identity's permissions. Property and sitemap removal requires explicit confirmation.
 - Inline and CSV output: large results may be summarized inline and returned as a downloadable CSV. CSV links expire; rerun the request to create a fresh link.
 - Partial coverage: API limits, row limits, permissions, privacy thresholds, and unavailable metrics can produce partial results. Read the coverage notes before acting.
 - Validation: Google Ads can reject writes because of account state, entity state, field compatibility, date rules, policy, or permissions. Correct the request and retry only after reviewing the error.

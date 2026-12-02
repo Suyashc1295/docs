@@ -4,14 +4,11 @@ description: "Turn Google Search Console data into organic-search decisions, ins
 sidebarTitle: "Reporting"
 ---
 
-Use HireOtto to answer two practical Search Console questions from your AI client:
+HireOtto supports all ten methods of the standard Google Search Console API. You can analyze organic search performance, track page-level rankings, inspect URL indexing, export reports to CSV, and manage properties and sitemaps.
 
-1. Which queries and pages deserve action?
-2. What does Google currently know about an important URL?
+Reporting includes query, page, country, device, date, hour, search appearance, native branded classification, and multimodal search performance.
 
-HireOtto can retrieve clicks, impressions, CTR, and average position; break results down by query, page, country, device, date, hour, or search appearance; export up to 25,000 rows; list submitted sitemaps; and inspect Google's indexed version of a URL.
-
-Search Console access is read-only. HireOtto cannot change a property, submit or remove a sitemap, request indexing, run a live URL test, edit a canonical, or change your website.
+Property and sitemap removal requires explicit confirmation. HireOtto cannot request indexing, run a live URL test, edit canonical settings, or change your website.
 
 ## Before you start
 
@@ -63,12 +60,16 @@ Start with the decision you need to make. Then request only the dimensions requi
 | Is performance different by market? | `country` plus `query` or `page` | Market-specific demand and landing-page fit |
 | Is mobile behaving differently? | `device` plus `query` or `page` | Device-specific visibility and CTR |
 | Which search-result features appear? | `searchAppearance` | Values actually present for the property |
+| How much visibility comes from branded searches? | `brandedClassification` | Branded vs non-branded performance on eligible properties |
+| How is the property performing overall? | `[]` (empty dimensions) | Aggregate clicks, impressions, CTR, and average position |
+
+Use `search_type="webMultimodal"` to analyze performance from Google Lens, Circle to Search, and image uploads to Google Search. This is distinct from dedicated generative AI search reporting.
 
 Adding dimensions makes the result more granular. It can also fragment the data and increase Search Console query load. Begin with one or two dimensions, then drill into the rows that matter.
 
 ### 2. Use a completed date range
 
-For routine analysis, use finalized data and end the range at yesterday or earlier. Search Console interprets `start_date` and `end_date` in Pacific Time, and both dates are inclusive.
+For routine analysis, use finalized data. Search Console interprets dates in Pacific Time, and both dates are inclusive. When the latest finalized reporting date matters, retrieve recent daily data and inspect `data_completeness_metadata.firstIncompleteDate`. Exclude incomplete dates from stable comparisons. Hourly reporting can similarly return `firstIncompleteHour`.
 
 <Prompt description="For property sc-domain:example.com, return the top 50 organic queries for the previous 28 complete days, ending yesterday. Include clicks, impressions, CTR, and average position. Use finalized web-search data, show the rows inline, and identify only evidence-backed opportunities. Do not change anything." actions={["copy"]}>
 </Prompt>
@@ -93,6 +94,10 @@ Supported operators are:
 
 Country filters use three-letter country codes such as `USA`, `IND`, and `GBR`. Device values are `DESKTOP`, `MOBILE`, and `TABLET`. Regex filters use RE2 syntax.
 
+Use Google's native `brandedClassification` filter with `BRANDED` or `NON_BRANDED` to analyze branded search performance on eligible properties. Classification data may not be available for every property and cannot be combined with a query filter.
+
+To filter multiple countries or devices in one request, use native `filterLists` instead of regex workarounds or separate reports.
+
 <Prompt description="For property sc-domain:example.com, analyze web-search queries in the United States for the previous 90 complete days. Exclude queries containing example or example.com, return clicks, impressions, CTR, and average position, and export up to 25,000 rows. Group the strongest opportunities by search intent, but preserve the exact raw query in the evidence." actions={["copy"]}>
 </Prompt>
 
@@ -109,7 +114,9 @@ Do not infer that a missing row has zero demand. Search Console may omit anonymi
 
 Use `summary` for a quick review, `summary_and_csv` for most analysis, and `csv_only` when the export is the deliverable. No CSV is created when the report returns zero rows. Download signed exports before they expire; rerun the report if a link has expired.
 
-HireOtto makes one Search Console request per performance call and does not currently paginate beyond the first 25,000 rows. A CSV export is therefore a larger slice of the available top rows, not a promise of complete Search Console data.
+HireOtto makes one Search Console request per performance call. Use `start_row` and the returned `next_start_row` to retrieve subsequent pages. A single request can retrieve up to 25,000 rows for CSV export.
+
+Pagination and CSV exports do not guarantee access to every possible Search Console row because Google applies its own reporting limits and privacy thresholds.
 
 ### 5. Separate evidence from interpretation
 
@@ -140,6 +147,37 @@ Run the same property, search type, dimensions, filters, and aggregation for bot
 </Prompt>
 
 If the AI client runs two separate reports, verify that both used the same `site_url`, dimensions, filters, search type, and date conventions before accepting the comparison.
+
+## Track organic rankings for a specific page
+
+HireOtto includes a built-in `search-console-rank-tracking` skill that turns page-level Search Console analysis into a repeatable workflow.
+
+<Prompt description="Track organic search rankings for [https://example.com/product](https://example.com/product) and tell me what changed this week." actions={["copy"]}>
+</Prompt>
+
+The workflow compares two consecutive seven-day finalized reporting periods by default and identifies:
+
+- Page-level clicks, impressions, CTR, and average position
+- Daily performance trends
+- Query-level ranking improvements and declines
+- Newly observed and missing queries
+- High-impression ranking opportunities
+
+It can investigate significant changes in more detail when useful, without repeating unnecessary reporting calls.
+
+A standard weekly report typically uses three performance calls (15 credits), excluding property discovery and additional investigation.
+
+### Turn rank tracking into a recurring workflow
+
+If your AI client supports scheduled tasks, ask it to run the same analysis every week for your important landing pages.
+
+HireOtto supplies the reporting tools and workflow instructions. Scheduling and persistent report history are handled by your AI client.
+
+<Note>
+  The built-in skill has been tested with automatic discovery and retrieval in Claude. ChatGPT currently discovers the skill reference but uses the underlying reporting tools when MCP resource retrieval is unavailable.
+</Note>
+
+Search Console's average position is an impression-based metric, not a fixed live search ranking. A query missing from one period may have been omitted because of privacy thresholds or reporting limits.
 
 ## Workflow 2: Inspect Google's indexed version of a URL
 
@@ -185,14 +223,23 @@ Label the conclusion carefully:
 - **Likely:** supported by the indexed result and another source
 - **Needs live validation:** cannot be established from the indexed result alone
 
-## Review submitted sitemaps
+## Manage properties and sitemaps
 
-HireOtto can list sitemaps submitted for a Search Console property. It does not submit, remove, edit, fetch, or validate sitemap XML on the live website.
+HireOtto can list and inspect properties and sitemaps, add or remove properties, submit sitemap URLs, and remove sitemap submissions.
 
-<Prompt description="For Search Console property sc-domain:example.com, list the submitted sitemaps. Summarize the sitemap path, status, last submitted and downloaded dates, warnings, errors, and content counts when Google returns them. Do not submit, remove, or modify any sitemap." actions={["copy"]}>
+<Prompt description="List the sitemaps submitted for sc-domain:example.com. Review their processing status, warnings, and errors. Identify anything that needs attention without making changes." actions={["copy"]}>
 </Prompt>
 
-If a sitemap is missing from the list, check whether you selected the correct property and Google login before concluding that it was never submitted.
+<Prompt description="Check whether https://example.com/sitemap.xml is already submitted for sc-domain:example.com. If it is missing, submit it and verify the submission." actions={["copy"]}>
+</Prompt>
+
+Use sitemap index URLs to inspect child sitemaps where available.
+
+<Warning>
+  Property and sitemap removal requires explicit confirmation. Adding a property does not guarantee ownership verification. Submitting a sitemap does not guarantee indexing. Removing a property or sitemap does not remove URLs from Google Search.
+</Warning>
+
+HireOtto manages Search Console records, not the sitemap XML files hosted on your website.
 
 ## Cross-platform workflow: paid and organic search
 
@@ -212,8 +259,8 @@ Use the output to form hypotheses, not automatic budget decisions. Organic visib
 | `site_url` | Yes | — | Exact property value returned by the property list |
 | `start_date` | Yes | — | Inclusive date in `YYYY-MM-DD` format, interpreted in Pacific Time |
 | `end_date` | Yes | — | Inclusive date in `YYYY-MM-DD` format, interpreted in Pacific Time |
-| `dimensions` | No | `["query"]` | Any supported combination of `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance` |
-| `search_type` | No | `web` | `web`, `image`, `video`, `news`, `discover`, `googleNews` |
+| `dimensions` | No | `["query"]` | Any supported combination of `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance`, `brandedClassification` |
+| `search_type` | No | `web` | `web`, `image`, `video`, `news`, `discover`, `googleNews`, `webMultimodal` |
 | `dimension_filter_groups` | No | None | A JSON string, one filter-group object, or an array of filter-group objects |
 | `aggregation_type` | No | Search Console default | `auto`, `byPage`, `byProperty`, or the conditional News Showcase option |
 | `data_state` | No | `final` behavior | `final`, `all`, `hourly_all` |
@@ -222,6 +269,7 @@ Use the output to form hypotheses, not automatic budget decisions. Organic visib
 | `export_limit` | No | `25,000` | `1` to `25,000` export rows |
 | `export_ttl_minutes` | No | `30` | `1` to `1,440` minutes |
 | `profile_id` | No | `default` | `default` or an eligible named profile |
+| `start_row` | No | `0` | Non-negative pagination offset |
 
 Leave `aggregation_type` unset unless you need a specific calculation. Do not use `byProperty` when grouping or filtering by page. `byProperty` is also unavailable for Discover and Google News reports.
 
@@ -229,18 +277,24 @@ Leave `aggregation_type` unset unless you need a specific calculation. Do not us
 
 | Parameter | Required | Default | Accepted value |
 | --- | --- | --- | --- |
-| `action` | Yes | — | `list_sites`, `list_sitemaps`, `inspect_url` |
-| `site_url` | Conditional | — | Required for sitemaps and URL inspection |
+| `action` | Yes | — | `list_sites`, `list_sitemaps`, `inspect_url`, `get_site`, `get_sitemap` |
+| `site_url` | Conditional | — | Required for every action except `list_sites` |
 | `inspection_url` | Conditional | — | Full URL required for URL inspection |
 | `language_code` | No | `en-US` | Supported BCP 47 language code for issue messages |
 | `profile_id` | No | `default` | `default` or an eligible named profile |
+| `sitemap_url` | Conditional | — | Full sitemap URL required for `get_sitemap` |
+| `sitemap_index` | No | — | Full sitemap index URL for listing child sitemaps |
 
 See the [Search Console MCP tools reference](/search-console/tools-reference) for tool-by-tool details and request shapes.
 
 ## Access, credits, and limits
 
 - Search Console is available now on Free, Starter, Pro, and Agency.
-- Search Console access is read-only.
+- Property and sitemap reads: 1 credit per successful call.
+- Property and sitemap writes: 1 credit per successful call.
+- URL inspection: 2 credits per successful call.
+- Search performance reports: 5 credits per successful call.
+- Agency includes unlimited credits.
 - Each successful property, sitemap, URL-inspection, or performance request uses 5 HireOtto credits. Agency includes unlimited credits.
 - Authentication starts the permission flow but does not retrieve Search Console data.
 - The default Google connection is `default`; current public plan guidance reserves additional named profiles for Agency.

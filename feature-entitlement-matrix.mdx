@@ -4,7 +4,7 @@ description: "See which servers and capabilities are available on Free, Starter,
 sidebarTitle: "Feature & entitlement matrix"
 ---
 
-Every current HireOtto plan includes Google Ads, LinkedIn Ads, Google Tag Manager, Google Search Console, and Google Analytics 4. LinkedIn Ads and GA4 are in beta. Google Ads and LinkedIn Ads support selected read and write workflows, while Tag Manager, Search Console, and GA4 are read-only. Agency adds unlimited credits, audits, multiple connected Google profiles, team billing, and two seats.
+Every current HireOtto plan includes Google Ads, LinkedIn Ads, Google Tag Manager, Google Search Console, and Google Analytics 4. LinkedIn Ads and GA4 are in beta. Google Ads, LinkedIn Ads, and Search Console support selected read and write workflows, while Tag Manager and GA4 are read-only. Agency adds unlimited credits, audits, multiple connected Google profiles, team billing, and two seats.
 
 # Plan entitlements
 
@@ -30,7 +30,7 @@ The access type is determined by the server, not by choosing a higher individual
 | :-- | :-- | :-- | :-- | :-- |
 | Google Ads | Live | Yes | Yes | Audits/profiles: Agency |
 | Tag Manager | Live | Yes | No | Profiles: Agency |
-| Search Console | Live | Yes | No | Separate Google permission |
+| Search Console | Live | Yes | Yes | Separate Google permission |
 | Google Analytics | Beta | Yes | No | Beta; profiles: Agency |
 | LinkedIn Ads | Beta | Yes | Yes | Access enabled; role/Page permissions |
 
@@ -55,11 +55,25 @@ The website tracking scan starts from a base URL, checks up to six pages by defa
 
 ## Google Search Console
 
-Search Console is live and read-only. It can list properties and submitted sitemaps, inspect URL indexing, analyze search performance, and export supported results.
+Search Console is available across all current HireOtto plans and supports all ten methods of the standard Google Search Console API.
 
-Performance reports default to query-level web search data, finalized data, a summary plus CSV, 50 inline rows, up to 25,000 exported rows per request, and a 30-minute export link. Search Console interprets report dates in Pacific Time; end stable reports at yesterday or earlier.
+It can discover and manage properties and sitemaps, inspect URL indexing, analyze organic search performance, track page-level rankings, and export supported results.
+
+Reporting supports native branded classification on eligible properties, multimodal search, multiple country and device filters, aggregate totals, pagination, and fresh daily and hourly data.
+
+Performance reports default to query-level web search data, finalized data, a summary plus CSV, 50 inline rows, up to 25,000 exported rows per request, and a 30-minute export link.
+
+Search Console interprets report dates in Pacific Time. Use finalized reporting periods for stable comparisons and review data completeness metadata when requesting fresh data.
+
+Property and sitemap management is subject to the connected Google login's permissions. Destructive operations require explicit confirmation.
+
+Property and sitemap reads and writes consume 1 credit per successful call, URL inspection consumes 2 credits, and performance reports consume 5 credits.
 
 Search Console returns top rows within API limits rather than guaranteeing every possible row. Connect the Google account that has permission to the property you need.
+
+The built-in page rank tracking skill is available in compatible MCP clients. Clients without MCP resource support can use the underlying reporting tools.
+
+See the [Search Console reporting guide](/guides/google-search-console) and [tools reference](/search-console/tools-reference) for details.
 
 ## Google Analytics
 
@@ -90,7 +104,8 @@ LinkedIn Ads is included in all current HireOtto plans as a beta server. It supp
 # What is not currently included
 
 - Enabling LinkedIn Ads does not add Lead Gen Form creation, video or document-ad uploads, LinkedIn Insight Tag validation, or CRM lead-quality analysis.
-- A higher plan does not turn Tag Manager, Search Console, or Google Analytics into write-capable servers.
+- A higher plan does not turn Tag Manager or Google Analytics into write-capable servers.
+- Search Console property and sitemap management does not include requesting indexing, ownership verification, live URL testing, or changes to website content.
 - Agency unlocks Google Ads audits and multi-profile access; it does not bypass the permissions granted to the connected Google account.
 
 # Common access and entitlement failures
@@ -111,9 +126,17 @@ These workflows require Agency. Core server access remains available on Starter 
 
 HireOtto access and platform permissions are separate. Reconnect the relevant Google or LinkedIn service with an identity that can access the resource.
 
-## A write request fails on Tag Manager, Search Console, or Google Analytics
+## A write request fails on Tag Manager or Google Analytics
 
-Those servers are read-only. Make the change in the platform UI, or use a supported Google Ads write workflow when the task belongs in Google Ads.
+These servers are read-only. Make the change in the relevant platform UI, or use a supported Google Ads write workflow when the task belongs in Google Ads.
+
+## A Search Console write request is blocked
+
+Confirm that the connected Google login has sufficient permissions for the requested property or sitemap operation.
+
+Use the exact property identifier and sitemap URL where applicable. Property and sitemap deletion requires explicit user approval and `confirm=true`.
+
+HireOtto cannot bypass ownership verification or Google permissions.
 
 ## A LinkedIn Ads write request is blocked
 

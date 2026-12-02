@@ -6,7 +6,7 @@ sidebarTitle: "Quickstart"
 
 Connect Search Console in two stages: add HireOtto's Google Ads MCP server to your AI client, then authorize Search Console separately with the Google login that can access your properties. Verify the connection by listing sites before requesting a report or URL inspection.
 
-Search Console access is read-only. HireOtto can retrieve properties, performance data, submitted sitemaps, and URL-indexing information, but it cannot add properties, submit sitemaps, request indexing, or change Search Console settings.
+HireOtto supports Search Console reporting, URL indexing inspection, property and sitemap management, and page-level rank tracking. Access depends on the permissions granted to the connected Google login. Destructive operations require explicit confirmation.
 
 ## What you need
 
@@ -95,6 +95,15 @@ Confirm:
 
 Then continue to [Google Search Console MCP reporting with HireOtto](/guides/google-search-console) for reporting, exports, filters, URL inspection, sitemaps, fresh data, and paid-and-organic workflows.
 
+## 5. Try weekly rank tracking
+
+<Prompt description="Track organic search rankings for https://example.com/product and tell me what changed this week." actions={["copy"]}>
+</Prompt>
+
+HireOtto's built-in rank tracking skill provides a repeatable reporting workflow in compatible AI clients. Clients without MCP resource support can perform the analysis using the underlying Search Console tools.
+
+See the [Search Console reporting guide](/guides/google-search-console) for methodology and recurring reporting examples.
+
 ## Authentication parameters and defaults
 
 ### Connect Search Console
@@ -123,25 +132,29 @@ The property list returns each available `site_url` and the Google permission le
 
 ## What the connection can access
 
-After setup, HireOtto can read:
+After setup, HireOtto can:
 
-- Search Console properties available to the connected Google login
-- The permission level returned for each property
-- Search performance for supported dimensions and search types
-- URL-indexing details available through Google's URL Inspection API
-- Submitted sitemaps for a selected property
+- List and inspect accessible Search Console properties
+- Retrieve organic search performance and export reports
+- Analyze branded and non-branded search on eligible properties
+- Analyze multimodal search performance
+- Inspect Google's indexed information for a URL
+- List and inspect submitted sitemaps and sitemap indexes
+- Add and remove properties
+- Submit and remove sitemaps
 
-It cannot:
+HireOtto cannot:
 
-- Add or verify a Search Console property
-- Grant access to another person
-- Submit, remove, or modify a sitemap
-- Request that Google index or recrawl a URL
+- Bypass property ownership verification or Google permissions
+- Grant property access to another person
+- Request indexing or recrawling
+- Run a live URL inspection
 - Change canonical, robots, crawl, or indexing settings
-- Edit website content or tags
-- Retrieve properties the connected Google login cannot access
+- Edit your website or sitemap XML files
 
-Search Console access is separate from Google Ads, Tag Manager, and GA4. Connecting one service does not grant access to another.
+Property and sitemap deletion requires explicit confirmation.
+
+Search Console authorization is separate from Google Ads, Tag Manager, and GA4. Connecting one service does not grant access to another.
 
 ## Profiles and agency access
 
