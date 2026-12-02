@@ -146,5 +146,8 @@
       "youtube": "https://www.youtube.com/@HireOtto",
       "website": "https://hireotto.com/"
     }
+  },
+  "metadata": {
+    "timestamp": true
   }
 }
