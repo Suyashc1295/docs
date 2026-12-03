@@ -1,10 +1,12 @@
 ---
 title: "Google Analytics 4 MCP tools reference"
-description: "Discover GA4 properties, inspect configuration, choose compatible reporting fields, and retrieve standard or realtime reports with clear output limits."
+description: "Explore HireOtto's read-only GA4 MCP tools for custom reports, conversion attribution, batch and pivot reporting, funnel exploration, property configuration, and realtime analysis."
 sidebarTitle: "Tools reference"
 ---
 
-Use HireOtto’s GA4 tools to identify the right property, inspect its measurement configuration, and retrieve the rows needed to answer an acquisition, landing-page, or event question. Start with property discovery, check reporting fields, then run a small report before requesting a larger export.
+Use HireOtto's Google Analytics 4 MCP tools to analyze marketing performance, investigate conversion journeys, compare acquisition channels, and inspect measurement configuration directly from your AI workspace.
+
+The server supports standard and conversion attribution reports, native batch and pivot reporting, funnel exploration, realtime reports, and a built-in GA4 performance review skill. Start by identifying the correct property and choose the reporting method that answers your question.
 
 <Info>
   GA4 is available in beta. Analytics access is read-only: none of these tools creates, edits, or deletes GA4 settings. Connecting a Google login saves an authorization in HireOtto; downloading a report creates an export, not a change in Analytics.
@@ -21,11 +23,13 @@ The Free trial, Starter, Pro, and Agency plans include GA4 beta. The trial provi
 | Reader job | Tool title | What it does |
 | --- | --- | --- |
 | Connect or reconnect Google | Authenticate Google Analytics | Returns a read-only Google authorization link |
-| Find the intended property | List GA4 Accounts and Properties | Lists accessible accounts and properties with names and IDs |
-| Inspect measurement setup | Get GA4 Property Configuration | Reads property details, streams, key events, Ads links, and custom definitions |
-| Find valid reporting fields | Get GA4 Reporting Metadata | Searches property-specific dimensions and metrics |
-| Check a field combination | Check GA4 Report Compatibility | Checks Core reporting dimensions and metrics |
-| Analyze historical performance | Run GA4 Report | Retrieves a standard report, including supported comparisons and filters |
+| Find the intended property | List GA4 Accounts and Properties | Lists accessible accounts and properties, including available edit-capability information |
+| Inspect measurement setup | Get GA4 Property Configuration | Reads 24 selectable configuration sections, including attribution, retention, audiences, integrations, and web-stream settings |
+| Find valid reporting fields | Get GA4 Reporting Metadata | Discovers Core and conversion reporting fields, saved comparisons, and conversion actions |
+| Check a field combination | Check GA4 Report Compatibility | Checks Core dimensions and metrics, including optional dimension and metric filters |
+| Analyze historical performance | Run GA4 Report | Retrieves standard, comparison, cohort, and supported conversion attribution reports |
+| Retrieve multiple reports or cross-tabulations | Run GA4 Advanced Report | Runs native Core batches, single pivot reports, and batch pivot reports |
+| Analyze sequential user journeys | Run GA4 Funnel Exploration | Returns open or closed funnels, step completion, abandonment, breakdowns, and next actions |
 | Check recent activity | Run GA4 Realtime Report | Retrieves recent activity using realtime fields and minute ranges |
 | Check HireOtto access or usage | Get Billing Status | Reads the current plan, usage, and access information |
 
@@ -64,6 +68,8 @@ The authorization-link response is not evidence that Google consent has finished
 
 Returns accounts and properties visible to the connected Google login. Accounts include a name and ID. Properties include a name, ID, type, and parent account name and resource. A property count is also returned. Discovery follows the available result pages; there is no user-supplied row-limit parameter on this tool.
 
+Property discovery also returns `can_edit` when Google provides it. This describes the connected user's reported edit capability, not HireOtto's ability to modify Analytics. A missing or null value means the capability is unknown. HireOtto's GA4 integration remains read-only regardless of the connected user's role.
+
 <Prompt description="List GA4 accounts and properties for the default profile. Show the account name, account ID, property name, and property ID so I can select the production property." actions={["copy"]}>
 </Prompt>
 
@@ -71,23 +77,114 @@ An empty result means no properties were returned for that identity; it does not
 
 ## Get GA4 Property Configuration
 
-**Inputs:** required `property_id`; optional `profile_id`.
+Tool name: `get_ga4_property_configuration`
 
-Reads six sections:
+Inspect the measurement and reporting configuration of an authorized GA4 property without changing Analytics.
 
-- Property details
-- Data streams
-- Key events
-- Google Ads links
-- Custom dimensions
-- Custom metrics
+### Parameters
 
-Each section carries its own `status` and `data`. A section can return `status: error`, an HTTP status, a message, and `data: null` while other sections succeed. An overall successful tool response therefore does not mean every configuration section was read.
+| Parameter | Required | Default | Behavior |
+| --- | --- | --- | --- |
+| `property_id` | Yes | None | Numeric GA4 property ID or `properties/PROPERTY_ID` |
+| `profile_id` | No | `default` | Saved Google connection |
+| `sections` | No | Original six sections | Nonempty list of configuration section names |
+| `stream_id` | No | Automatic selection | Numeric web-stream ID or full stream resource name belonging to the selected property |
+| `max_items` | No | `100` | Maximum items per explicitly requested list section; accepted range 1–1,000 |
 
-<Prompt description="Inspect configuration for property `PROPERTY_ID`. Summarize all six sections and list any failed sections separately. Do not treat a failed key-events or Ads-links read as an empty configuration." actions={["copy"]}>
+Omitting `sections` and `stream_id` preserves the original six-section response. Existing integrations do not need to change their requests.
+
+### Supported configuration sections
+
+| Section name | What it retrieves | Admin API |
+| --- | --- | --- |
+| `property` | Property details, timezone, currency, and service level | v1beta |
+| `data_streams` | Configured web and app data streams | v1beta |
+| `key_events` | Key-event definitions and counting methods | v1beta |
+| `google_ads_links` | Google Ads account links | v1beta |
+| `custom_dimensions` | Registered custom dimensions | v1beta |
+| `custom_metrics` | Registered custom metrics | v1beta |
+| `data_retention` | User and event data retention settings | v1beta |
+| `attribution_settings` | Reporting attribution model, lookback windows, and available advertising export settings | v1alpha |
+| `reporting_identity` | Reporting identity configuration | v1alpha |
+| `google_signals` | Google Signals settings | v1alpha |
+| `user_provided_data_settings` | Available user-provided data settings | v1alpha |
+| `audiences` | Audience definitions | v1alpha |
+| `channel_groups` | Channel groups and their available grouping rules | v1alpha |
+| `calculated_metrics` | Calculated metric definitions | v1alpha |
+| `reporting_annotations` | Reporting data annotations | v1alpha |
+| `firebase_links` | Firebase project links | v1beta |
+| `bigquery_links` | BigQuery links | v1alpha |
+| `adsense_links` | AdSense links | v1alpha |
+| `search_ads360_links` | Search Ads 360 links | v1alpha |
+| `display_video360_links` | Display & Video 360 advertiser links | v1alpha |
+| `enhanced_measurement` | Enhanced measurement settings for a web stream | v1alpha |
+| `data_redaction` | Data redaction settings for a web stream | v1alpha |
+| `event_create_rules` | Event creation rules for a web stream | v1alpha |
+| `event_edit_rules` | Event modification rules for a web stream | v1alpha |
+
+The first six sections are returned by default. All other sections are opt-in.
+
+### Example: inspect conversion measurement
+
+<Prompt description="For GA4 property `PROPERTY_ID`, inspect key events, attribution settings, Google Ads links, reporting identity, and event creation and modification rules. Identify measurement settings that could affect conversion interpretation. Distinguish missing information from confirmed configuration issues. Do not change anything." actions={["copy"]}>
 </Prompt>
 
-Use the successful sections as evidence and resolve the failed sections before declaring a complete measurement review. There are no output-mode or CSV parameters on this tool.
+```json
+{
+  "property_id": "PROPERTY_ID",
+  "sections": [
+    "key_events",
+    "attribution_settings",
+    "google_ads_links",
+    "reporting_identity",
+    "event_create_rules",
+    "event_edit_rules"
+  ]
+}
+```
+
+### Web-stream selection
+
+The four stream-level sections apply to web data streams.
+
+If there is exactly one web stream and discovery is complete, HireOtto selects it automatically. If several web streams exist, supply the intended `stream_id`. HireOtto validates that the selected stream belongs to the requested property and is a web stream.
+
+```json
+{
+  "property_id": "PROPERTY_ID",
+  "stream_id": "STREAM_ID",
+  "sections": [
+    "enhanced_measurement",
+    "data_redaction"
+  ]
+}
+```
+
+The stream ID is not the `G-...` measurement ID.
+
+### Interpret configuration responses
+
+Each section has its own `status` and `data`.
+
+- `status: ok` means the section was successfully retrieved. An empty list is a valid result.
+- `status: error` means the section could not be retrieved. Inspect the accompanying message and any HTTP status.
+- `status: partial` means the explicitly requested section may contain incomplete data.
+
+Explicitly selected sections include API-version information. List sections also include `returned_items`, `page_count`, `truncated`, and `truncation_reason` when applicable. A successful but truncated list is not exhaustive.
+
+The legacy default request retains its original response structure and listing behavior. `max_items` applies to explicitly selected list sections, not the legacy default response.
+
+A missing settings field must not be interpreted as false, disabled, or absent configuration. Some settings may be unavailable depending on the property's eligibility, permissions, or Google API response.
+
+An overall successful tool response does not mean every individual section succeeded.
+
+### Access and usage
+
+Each accepted configuration inspection costs 2 HireOtto credits, including responses containing section-level errors. There are no CSV export parameters.
+
+The tool does not retrieve Measurement Protocol secrets, manage user access, or search configuration change history. Google's change-history endpoint requires broader OAuth permissions than HireOtto's current read-only GA4 connection.
+
+Inspecting configuration does not prove that events fire correctly on a website or app. Use browser or app debugging to verify implementation behavior.
 
 ## Get GA4 Reporting Metadata
 
@@ -100,8 +197,18 @@ Use metadata to find the actual reporting names available to the property, inclu
 | `include_deprecated` | No | `false` | Whether to retain the deprecated API-name aliases in each returned entry |
 | `limit` | No | `500` | Maximum entries per list: independently up to 500 dimensions and 500 metrics by default; clamped to 1–2,000 |
 | `profile_id` | No | `default` | Saved Google connection |
+| `report_type` | No | `core` | `core` for v1beta reporting metadata or `conversion` for v1alpha conversion reporting metadata |
 
 Setting `include_deprecated` to `false` removes deprecated-name aliases from entries. It does not discard an entire field merely because it has a deprecated alias. Prefer the current API name when building requests.
+
+Core metadata also returns available saved comparisons. Conversion metadata returns available conversion actions and advertising reporting fields, including their section information when supplied by Google.
+
+Use `report_type: conversion` before building a conversion attribution report. Conversion reporting eligibility varies by property, and an empty conversion metadata response does not by itself establish that the property is ineligible.
+
+<Prompt description="For GA4 property `PROPERTY_ID`, retrieve conversion reporting metadata. List available conversion action IDs, their names where available, and advertising-related dimensions and metrics. Do not run a report yet." actions={["copy"]}>
+</Prompt>
+
+Each metadata request costs 1 HireOtto credit.
 
 <Prompt description="Search metadata for property `PROPERTY_ID` for landing-page fields. Show current API names and descriptions, with a limit of 100 per list." actions={["copy"]}>
 </Prompt>
@@ -117,13 +224,19 @@ The returned dimension and metric counts describe the displayed lists. A limited
 | `metrics` | No | Empty list | Metric API names as strings |
 | `compatibility_filter` | No | `COMPATIBLE` | `COMPATIBLE`, `INCOMPATIBLE`, or `COMPATIBILITY_UNSPECIFIED`; converted to uppercase |
 | `profile_id` | No | `default` | Saved Google connection |
+| `dimension_filter` | No | None | Native Google FilterExpression restricting dimension values |
+| `metric_filter` | No | None | Native Google FilterExpression restricting metric values |
 
 This checks **Core reports only**, not realtime. It returns dimension and metric compatibility information. If the supplied field combination is already incompatible, the check itself can fail; reduce the field set and retry. See Google’s [compatibility guidance](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/checkCompatibility).
 
 <Prompt description="For property `PROPERTY_ID`, check whether `sessionDefaultChannelGroup` can be combined with `sessions` and `activeUsers`. Return compatible fields. Do not run the report yet." actions={["copy"]}>
 </Prompt>
 
-This tool accepts field names, not the full reporting request. It does not expose dimension-filter or metric-filter parameters and does not validate dates, filters, business interpretation, or realtime field combinations.
+This tool accepts dimension and metric names together with optional dimension and metric filter expressions. It checks Core v1beta compatibility using those supplied fields and filters.
+
+It does not validate an entire report request, date ranges, business interpretation, conversion attribution eligibility, pivot structure, funnel steps, or realtime field combinations.
+
+Each compatibility check costs 1 HireOtto credit.
 
 ## Run GA4 Report
 
@@ -136,11 +249,12 @@ Use this for historical acquisition, page, event, and other supported Core repor
 | `property_id` | Yes | None | Numeric ID or property resource |
 | `request_json` | Yes | None | A JSON object containing the Core report request |
 | `profile_id` | No | `default` | Saved Google connection |
-| `max_rows` | No | `10000` | Maximum rows collected, clamped to 1–100,000 |
+| `max_rows` | No | Automatically determined | Maximum rows collected, clamped to 1–100,000. Defaults to 10,000 in summary mode and `export_limit` in CSV modes |
 | `output_mode` | No | `summary_and_csv` | `summary`, `summary_and_csv`, or `csv_only` |
 | `inline_limit` | No | `200` | Maximum rows included in the conversation, clamped to 1–5,000 |
 | `export_limit` | No | `50000` | Maximum collected rows included in CSV, clamped to 1–100,000 |
 | `export_ttl_minutes` | No | `30` | Export-link lifetime, clamped to 1–1,440 minutes |
+| `page_size` | No | `10000` | Maximum rows requested per Google API page, clamped to 1–100,000 |
 
 “Clamped” means numeric values outside the range are brought to the nearest boundary. Supply valid integers deliberately; this is not a guarantee that malformed input will be accepted.
 
@@ -161,8 +275,15 @@ Use camelCase inside `request_json` and snake\_case for the tool’s outer param
 | `offset` | Starting row, default 0; negative values are treated as 0 |
 | `limit` | Optional lower cap on rows collected; cannot raise `max_rows` |
 | `returnPropertyQuota` | Defaults to true when omitted; includes quota information when returned |
+| `conversionSpec` | Enables supported v1alpha conversion reporting with conversion action filters and attribution model selection |
 
-Supply the property through `property_id`. A `property` value inside the JSON does not override it. See Google’s [Core report request reference](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport) for field shapes and restrictions. Support for a request object does not imply support for separate pivot, funnel, audience-export, or batch-report tools.
+Supply the property through `property_id`. A `property` value inside the JSON does not override it.
+
+Standard Core reports use the v1beta Data API. Including `conversionSpec` routes the request to the v1alpha conversion reporting endpoint. Use the separate advanced reporting tool for native batch and pivot reports, and the funnel exploration tool for sequential user journeys.
+
+See Google's [Core report request reference](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport) for native field shapes and restrictions.
+
+Each successful standard or conversion report costs 5 HireOtto credits, including internal pagination.
 
 Dates are inclusive. Standard dates can be `YYYY-MM-DD`, `NdaysAgo`, `yesterday`, or `today`; relative dates use the property’s reporting timezone. Up to four date ranges are supported. For 28 complete days, use `28daysAgo` through `yesterday`; ending at `today` includes the current partial day. See [date-range rules](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/DateRange).
 
@@ -190,11 +311,22 @@ To compare equal periods, use one range from `28daysAgo` to `yesterday` and anot
 
 ### Collection, display, and export are separate limits
 
-The report collects up to `max_rows`, or the lower `request_json.limit` when supplied. It then displays at most `inline_limit` and exports at most `export_limit` from those collected rows.
+HireOtto determines the maximum collected rows in the following order:
 
-For example, with defaults and a 60,000-row result, HireOtto collects at most 10,000 rows, shows at most 200 inline, and can export at most those 10,000 collected rows. The 50,000-row export default does not cause an additional 40,000 rows to be collected.
+- An explicitly supplied `max_rows` sets the collection cap.
+- When `max_rows` is omitted in `summary` mode, the collection cap defaults to 10,000.
+- When `max_rows` is omitted in `summary_and_csv` or `csv_only` mode, the collection cap defaults to `export_limit`, which is 50,000 unless overridden.
+- A lower `request_json.limit` takes precedence over the collection cap.
 
-To request up to 60,000 rows, set both `max_rows` and `export_limit` to 60000 and remove any lower request limit. This still does not guarantee 60,000 matching rows or an unthrottled response.
+The effective collection cap is clamped to 1–100,000 rows. HireOtto retrieves subsequent Google API pages within that cap using `page_size`, which defaults to 10,000.
+
+For example, a default summary-and-CSV request with 60,000 matching rows collects up to 50,000 rows, displays up to 200 inline, and exports up to 50,000.
+
+To collect and export up to 60,000 rows, set `export_limit` to 60000 and ensure that neither `max_rows` nor `request_json.limit` introduces a smaller cap.
+
+These limits control retrieval and presentation, not the availability of matching data or Google API quota.
+
+Internal pagination within a single standard report does not incur additional HireOtto reporting credits. A separate request using a new offset is another report.
 
 ### Read coverage before interpreting the result
 
@@ -208,10 +340,280 @@ To request up to 60,000 rows, set both `max_rows` and `export_limit` to 60000 an
 | `rows` | The inline rows, or an empty list in CSV-only mode |
 | `metadata` | GA4 reporting metadata, when supplied |
 | `property_quota` | Returned property-quota information |
+| `api_version` | Data API version used for the report |
+| `page_count` | Number of Google API result pages retrieved |
+| `effective_max_rows` | Actual collection cap after applying limits |
+| `next_offset` | Starting offset for the next request when more matching rows remain; null when unavailable |
+| `inline_truncated` | Whether the inline preview omits collected rows |
+| `export_row_count` | Number of rows included in a generated CSV |
+| `export_truncated` | Whether the export limit omits collected rows |
 
 `truncated: false` does not guarantee the inline preview or CSV contains every collected row. Check those output caps separately. With a nonzero offset, earlier rows are intentionally omitted even if no later rows remain.
 
 The CSV contains flattened dimension and metric rows, not a separate metadata or totals appendix. Keep metadata and coverage notes with the exported file. Report metric values may arrive as strings; parse them numerically before calculating ratios. Do not treat the sum of a limited preview—or a sum of users across overlapping groups—as an account-wide total. Use returned report aggregates when requested and appropriate.
+
+### Conversion attribution reporting
+
+Use `run_ga4_report` with `conversionSpec` to retrieve supported advertising conversion metrics using Google's v1alpha Data API.
+
+Unlike standard session acquisition reporting, conversion attribution reports can use available conversion actions and supported attribution models.
+
+First retrieve conversion metadata with `get_ga4_metadata` and `report_type: conversion`. Use the returned conversion action IDs and compatible advertising reporting fields.
+
+<Prompt description="For GA4 property `PROPERTY_ID`, discover the available conversion actions and advertising reporting fields. Compare supported campaign-level attributed conversion metrics using data-driven and last-click attribution over the previous 28 complete days. Keep both reports separate, state which conversion actions and attribution models were used, and flag unsupported fields. Do not change the property's attribution settings." actions={["copy"]}>
+</Prompt>
+
+Example native request:
+
+```json
+{
+  "property_id": "PROPERTY_ID",
+  "request_json": {
+    "dateRanges": [
+      {
+        "startDate": "28daysAgo",
+        "endDate": "yesterday"
+      }
+    ],
+    "dimensions": [
+      {"name": "campaignName"}
+    ],
+    "metrics": [
+      {"name": "allConversionsByConversionDate"}
+    ],
+    "conversionSpec": {
+      "conversionActions": [],
+      "attributionModel": "DATA_DRIVEN"
+    }
+  },
+  "output_mode": "summary"
+}
+```
+
+An empty `conversionActions` list requests reporting without an explicit conversion-action selection. To restrict the report, use action IDs returned by conversion metadata.
+
+For a last-click comparison, submit a separate request using `LAST_CLICK`. Each successful report costs 5 credits.
+
+Conversion reporting is subject to property eligibility and Google's supported fields. The Core compatibility checker and native beta batch reporting do not validate or execute conversion attribution requests.
+
+Changing the attribution model within a reporting request does not modify the property's configured attribution model.
+
+Keep attributed conversion metrics separate from session-scoped key-event metrics and Google Ads conversion totals. Differences can reflect attribution, eligibility, identity, reporting dates, and conversion definitions.
+
+## Run GA4 Batch and Pivot Reports
+
+Tool name: `run_ga4_advanced_report`
+
+Retrieve multiple historical reports for the same GA4 property using Google's native batch reporting endpoints, or retrieve pivot reports for multidimensional analysis.
+
+### Parameters
+
+| Parameter | Required | Default | Behavior |
+| --- | --- | --- | --- |
+| `property_id` | Yes | None | Numeric GA4 property ID or property resource |
+| `requests_json` | Yes | None | Array of 1–5 native report request objects |
+| `report_type` | No | `core` | `core` or `pivot` |
+| `profile_id` | No | `default` | Saved Google connection |
+| `max_rows` | No | `10000` | Maximum rows per report, clamped to 1–10,000 |
+| `output_mode` | No | `summary` | `summary`, `summary_and_csv`, or `csv_only` |
+| `inline_limit` | No | `200` | Maximum inline rows per report, clamped to 1–5,000 |
+| `export_limit` | No | `10000` | Maximum exported rows per report, clamped to 1–10,000 |
+| `export_ttl_minutes` | No | `30` | Signed export-link lifetime, clamped to 1–1,440 minutes |
+
+### Core batches
+
+Use `report_type: core` to execute up to five standard Core requests through Google's native `batchRunReports` endpoint.
+
+Each request can have its own date ranges, dimensions, metrics, filters, ordering, limit, and offset. All requests must target the same GA4 property.
+
+<Prompt description="For GA4 property `PROPERTY_ID`, retrieve two reports in one native Core batch for the previous 28 complete days: overall sessions and active users, and sessions and active users by session default channel group. Return a concise summary for each report. Do not change anything." actions={["copy"]}>
+</Prompt>
+
+```json
+{
+  "property_id": "PROPERTY_ID",
+  "report_type": "core",
+  "requests_json": [
+    {
+      "dateRanges": [
+        {"startDate": "28daysAgo", "endDate": "yesterday"}
+      ],
+      "dimensions": [],
+      "metrics": [
+        {"name": "sessions"},
+        {"name": "activeUsers"}
+      ]
+    },
+    {
+      "dateRanges": [
+        {"startDate": "28daysAgo", "endDate": "yesterday"}
+      ],
+      "dimensions": [
+        {"name": "sessionDefaultChannelGroup"}
+      ],
+      "metrics": [
+        {"name": "sessions"},
+        {"name": "activeUsers"}
+      ]
+    }
+  ],
+  "output_mode": "summary"
+}
+```
+
+The first report provides exact scope-level totals. The second shows channel-level distribution. Do not sum active users across channels to reproduce the property-level total.
+
+### Pivot reports
+
+Use `report_type: pivot` for native cross-tabulation requests.
+
+A single request uses `runPivotReport`. Multiple requests use `batchRunPivotReports`.
+
+<Prompt description="For GA4 property `PROPERTY_ID`, build a pivot report showing sessions by device category and session default channel group over the last 28 complete days. Preserve the pivot headers, show any incomplete axes, and return a readable cross-tabulation." actions={["copy"]}>
+</Prompt>
+
+```json
+{
+  "property_id": "PROPERTY_ID",
+  "report_type": "pivot",
+  "max_rows": 100,
+  "requests_json": [
+    {
+      "dateRanges": [
+        {"startDate": "28daysAgo", "endDate": "yesterday"}
+      ],
+      "dimensions": [
+        {"name": "deviceCategory"},
+        {"name": "sessionDefaultChannelGroup"}
+      ],
+      "metrics": [
+        {"name": "sessions"}
+      ],
+      "pivots": [
+        {
+          "fieldNames": ["deviceCategory"],
+          "limit": "5"
+        },
+        {
+          "fieldNames": ["sessionDefaultChannelGroup"],
+          "limit": "10"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Each pivot requires an explicit positive `limit`. The product of the individual pivot limits must not exceed `max_rows`.
+
+In the example above, the requested pivot capacity is 5 × 10 = 50 combinations. This is a capacity limit, not a guarantee of 50 matching rows.
+
+Pivot offsets and limits belong inside each individual pivot definition.
+
+### Results and pagination
+
+Reports are returned in their original request order, with individual headers, normalized rows, coverage information, metadata, and quota information when available.
+
+Advanced reporting retrieves one native result page per constituent report. It does not automatically paginate each report.
+
+For Core batches, inspect the matching row count, returned rows, and `next_offset` before requesting another page.
+
+For pivot reports, inspect `pivot_headers` and `pivot_truncation` for the coverage of each pivot axis. Pivot reporting does not expose the same overall row-count contract as standard Core reporting.
+
+When CSV output is requested, each constituent report receives its own export when rows exist. Pivot CSV exports contain normalized dimension and metric rows rather than a formatted spreadsheet cross-tabulation.
+
+### Usage and limitations
+
+Each successful constituent report costs 5 HireOtto credits.
+
+| Reports in a batch | Credits |
+| --- | --- |
+| 1 | 5 |
+| 2 | 10 |
+| 3 | 15 |
+| 4 | 20 |
+| 5 | 25 |
+
+Native batching reduces tool calls and API round trips. It does not reduce the per-report credit cost.
+
+All reports in the batch must use the same property. Conversion attribution requests containing `conversionSpec` are not supported by this beta endpoint; use `run_ga4_report` for those requests.
+
+See Google's [batch reporting reference](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/batchRunReports) and [pivot reporting reference](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runPivotReport).
+
+## Run GA4 Funnel Exploration
+
+Tool name: `run_ga4_funnel_report`
+
+Analyze how users progress through a defined sequence of events or conditions using Google's native v1alpha funnel reporting endpoint.
+
+Unlike aggregate event reporting, funnel exploration measures progression through ordered steps.
+
+### Parameters
+
+| Parameter | Required | Default | Behavior |
+| --- | --- | --- | --- |
+| `property_id` | Yes | None | Numeric GA4 property ID or property resource |
+| `request_json` | Yes | None | Native GA4 RunFunnelReportRequest object |
+| `profile_id` | No | `default` | Saved Google connection |
+| `max_rows` | No | `1000` | Maximum rows per subreport, clamped to an upper limit of 10,000 |
+| `output_mode` | No | `summary` | `summary`, `summary_and_csv`, or `csv_only` |
+| `inline_limit` | No | `200` | Maximum inline rows per subreport, clamped to 1–5,000 |
+| `export_limit` | No | `1000` | Maximum exported rows per subreport, clamped to 1–10,000 |
+| `export_ttl_minutes` | No | `30` | Signed export-link lifetime, clamped to 1–1,440 minutes |
+
+### Supported request fields
+
+| Field | Purpose |
+| --- | --- |
+| `dateRanges` | Reporting periods |
+| `funnel.steps` | Ordered funnel steps, each with a filter expression |
+| `funnel.isOpenFunnel` | Allows users to enter at later steps when true |
+| `funnelEventFilter` | Defines a step using an event name |
+| `funnelFieldFilter` | Defines a step using a supported exploration field |
+| `funnelParameterFilterExpression` | Restricts event steps using event parameters |
+| `isDirectlyFollowedBy` | Requires the step to directly follow the previous step |
+| `withinDurationFromPriorStep` | Sets a maximum duration between successive steps |
+| `segments` | Analyzes selected user, session, or event segments supported by Google |
+| `dimensionFilter` | Applies a supported dimension filter |
+| `funnelBreakdown` | Breaks down funnel progression by a dimension |
+| `funnelNextAction` | Shows actions following funnel steps |
+| `funnelVisualizationType` | `STANDARD_FUNNEL` or `TRENDED_FUNNEL` |
+| `limit` | Optional lower row cap for each subreport |
+| `returnPropertyQuota` | Defaults to true when omitted |
+
+Step definitions, filters, and segment expressions must follow Google's native request schema.
+
+<Prompt description="For GA4 property `PROPERTY_ID`, build a closed funnel from session_start to page_view to scroll for the previous 28 complete days. Show active users, step completion rates, abandonment, and overall progression. Return both the funnel table and visualization data. Do not change anything." actions={["copy"]}>
+</Prompt>
+
+### Response structure
+
+One request returns two separate subreports:
+
+- `funnel_table`: Step-level active users, completion rates, abandonments, abandonment rates, and requested breakdowns when available.
+- `funnel_visualization`: Visualization data, including step populations, dates, entry behavior, or next actions depending on the request.
+
+Each subreport retains its own dimension and metric headers, normalized rows, coverage indicators, and native metadata.
+
+If Google returns an exact repeated metric-header block that matches the supported correction pattern, HireOtto removes the redundant headers, retains the original headers in `native_metric_headers`, and identifies the correction in `metric_header_normalization`. Unexpected response shapes are rejected rather than silently guessed.
+
+### Row limits and CSV exports
+
+The native funnel endpoint does not provide offset pagination or a total available row count.
+
+`row_count` is therefore null. Use `api_returned_rows`, `returned_rows`, `api_limit_reached`, and the inline and export counts to understand coverage.
+
+`api_limit_reached: true` indicates that the result may be incomplete. `truncated` identifies local collection truncation, not upstream completeness.
+
+Breakdown and next-action limits can restrict coverage independently.
+
+CSV output creates separate exports for the funnel table and visualization when rows exist. Each export contains only collected rows.
+
+A successful funnel request costs 5 HireOtto credits in total, including both subreports. The request does not create or save an exploration in the GA4 interface.
+
+For practical examples and interpretation guidance, see [Build GA4 funnel explorations with AI](/google-analytics/funnel-exploration).
+
+Google references: [Funnel reporting endpoint](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1alpha/properties/runFunnelReport) and [exploration API schema](https://developers.google.com/analytics/devguides/reporting/data/v1/exploration-api-schema).
 
 ## Run GA4 Realtime Report
 
@@ -273,6 +675,24 @@ If there are no collected rows, no CSV is generated. In CSV-only mode, empty inl
 
 Download signed exports before expiry. Rerunning a report generates a new result, which may differ from the original. Treat export links and downloaded Analytics data as sensitive.
 
+## GA4 tool credit costs
+
+| Operation | HireOtto credits |
+| --- | --- |
+| List accounts and properties | 1 |
+| Inspect property configuration | 2 |
+| Retrieve Core or conversion metadata | 1 |
+| Check Core report compatibility | 1 |
+| Run a standard or conversion report | 5 |
+| Run native batch or pivot reports | 5 per constituent report |
+| Run a funnel exploration | 5, including both subreports |
+| Run a realtime report | 5 |
+| Check billing status | 0 |
+
+CSV generation within a reporting request does not add a separate reporting charge. Standard-report internal pagination also does not add a separate charge.
+
+Repeating a report or requesting another result page through a separate tool call can consume additional credits. Google API quotas remain separate from HireOtto credits.
+
 ## Get Billing Status
 
 This shared utility takes no parameters and reads the current HireOtto plan, billing status, period or trial dates, credits used and remaining, unlimited-credit status, and enabled features. It does not change a subscription and does not require a GA4 property ID.
@@ -281,6 +701,43 @@ This shared utility takes no parameters and reads the current HireOtto plan, bil
 </Prompt>
 
 Billing or access-period problems may also block this request; it is not an unconditional bypass for an inactive account. Refer to [credits and billing](/credits-and-billing) or contact HireOtto when access needs attention.
+
+## Built-in GA4 performance review skill
+
+HireOtto includes a native MCP-hosted skill named `ga4-performance-review` for recurring or one-off website and marketing performance reviews.
+
+The skill helps an AI client compare equivalent reporting periods, identify material acquisition and key-event changes, investigate their likely drivers, and recommend evidence-based follow-up actions.
+
+<Prompt description="Review my GA4 website performance over the last week compared with the previous week. Tell me what changed, what drove the changes, and what I should investigate or act on. Use property `PROPERTY_ID`." actions={["copy"]}>
+</Prompt>
+
+The default workflow uses:
+
+1. Two baseline reports in one native Core batch: property-level totals and acquisition-channel performance.
+2. Up to two additional constituent reports when a material finding requires investigation.
+3. One optional configuration inspection when timezone or measurement settings need clarification.
+
+The baseline costs 10 reporting credits. The default investigation budget allows up to 20 reporting credits, plus 2 credits for the optional configuration inspection. Property discovery and essential metadata or compatibility requests are additional when needed.
+
+These are workflow instructions, not server-enforced investigation limits. Clients that cannot retrieve the skill may use a different reporting sequence.
+
+For a general weekly review, the skill uses two consecutive seven-day periods ending three calendar days before today in the property's timezone. Monthly reviews default to equivalent 28-day windows. Explicit user-supplied dates take precedence.
+
+The processing lag is a conservative reporting convention, not a guarantee that historical data is finalized.
+
+### Skill availability
+
+The skill is exposed as a native MCP resource:
+
+`skill://ga4-performance-review/SKILL.md`
+
+Clients that support MCP resource retrieval can load the skill instructions directly. Native skill usage has been verified in Claude.
+
+If a client cannot retrieve the resource, it can still perform a GA4 review using the underlying reporting tools. Skill retrieval support varies by client; a successful analysis does not necessarily mean the skill was loaded.
+
+The skill is read-only and is available as part of supported GA4 access. It is separate from HireOtto's Agency-only Google Ads audit tools.
+
+By default, the workflow remains within GA4. It proposes Search Console, Google Ads, GTM, or other investigations when appropriate rather than automatically expanding into those platforms.
 
 ## Failures and interpretation limits
 
@@ -317,3 +774,5 @@ For cross-platform analysis, authorize each platform separately and keep its met
 - [Feature and entitlement matrix](/feature-entitlement-matrix)
 - [Credits, billing, and plans](/credits-and-billing)
 - [Troubleshooting](/troubleshooting)
+- [Build custom GA4 reports](/google-analytics/custom-reporting)
+- [Build GA4 funnel explorations with AI](/google-analytics/funnel-exploration)
