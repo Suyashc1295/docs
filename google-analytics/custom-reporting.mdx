@@ -1,6 +1,6 @@
 ---
 title: "Build custom GA4 reports with HireOtto"
-description: "Choose property-specific dimensions and metrics, check compatibility, and build review-ready GA4 reports with filters, comparisons, and exports."
+description: "Build custom GA4 reports with AI, compare acquisition performance, analyze conversion attribution, use native batch and pivot reports, and investigate marketing performance with HireOtto."
 sidebarTitle: "Custom GA4 reporting"
 ---
 
@@ -27,6 +27,22 @@ Start by verifying the property rather than relying on a property name alone:
 
 <Prompt description="List the GA4 accounts and properties available to my connected Google login. Return each property name and property ID. Do not run a report yet." actions={["copy"]}>
 </Prompt>
+
+## Choose the right GA4 reporting method
+
+| Question | Recommended reporting method |
+| --- | --- |
+| Which channels generated more traffic? | Standard Core report |
+| How did performance change between periods? | Standard report with comparable date ranges |
+| How did campaigns contribute to attributed conversions? | Conversion attribution reporting |
+| Can I retrieve several related reports together? | Native Core batch reporting |
+| How does channel performance vary by device? | Pivot reporting |
+| Where do users drop out of a conversion journey? | [Funnel exploration](/google-analytics/funnel-exploration) |
+| What changed in website performance this week? | Built-in GA4 performance review skill |
+| Is an event arriving right now? | [Realtime reporting](/google-analytics/realtime-reporting) |
+| Are measurement settings affecting my conclusions? | Property configuration inspection |
+
+Choose the smallest reporting method that answers the question. See the [GA4 tools reference](/google-analytics/tools-reference) for complete parameters and limits.
 
 ## Use this reporting workflow
 
@@ -58,9 +74,12 @@ The metadata search accepts:
 | --- | --- | --- | --- |
 | `property_id` | Required | A GA4 property ID, with or without `properties/` | Selects the property's reporting schema |
 | `search` | Blank | Text matched against API name, UI name, description, or category | Narrows a large schema |
+| `report_type` | `core` | `core` or `conversion` | Selects standard or conversion reporting metadata |
 | `include_deprecated` | `false` | `true` or `false` | Includes deprecated API-name aliases in the metadata details |
 | `limit` | `500` | 1–2,000 per dimension and metric list | Caps returned metadata items |
 | `profile_id` | `default` | `default`, or an Agency named profile | Selects the connected Google login |
+
+Core metadata includes available saved comparisons. For advertising conversion attribution questions, request `report_type: conversion` to retrieve available conversion actions and advertising reporting fields using Google's v1alpha Data API. Eligibility and supported fields vary by property.
 
 <Tip>
   Do not guess custom dimension or custom metric names. Their API names are property-specific. Search the property's metadata and use the returned API name exactly.
@@ -80,10 +99,12 @@ The compatibility check accepts:
 | `property_id` | Required | A GA4 property ID | Selects the property |
 | `dimensions` | Empty list | GA4 dimension API names | Fields that define rows |
 | `metrics` | Empty list | GA4 metric API names | Fields that measure results |
+| `dimension_filter` | None | Native Google FilterExpression | Includes a dimension filter in the compatibility check |
+| `metric_filter` | None | Native Google FilterExpression | Includes a metric filter in the compatibility check |
 | `compatibility_filter` | `COMPATIBLE` | `COMPATIBLE`, `INCOMPATIBLE`, or the API's unspecified value | Filters the compatibility response |
 | `profile_id` | `default` | `default`, or an Agency named profile | Selects the connected login |
 
-Compatibility checks apply to Core reports. Realtime reports use a different field set and different compatibility rules.
+Compatibility checks apply to Core v1beta reports and can include the intended dimension and metric filters. Conversion attribution, pivot structure, funnel exploration, and realtime reporting require their own native request validation.
 
 <Warning>
   A compatible field set is not a complete validation of the reporting decision. It does not confirm that your date range, filters, attribution interpretation, or comparison is appropriate.
@@ -123,6 +144,8 @@ Check these fields in the response:
 - `truncated`: whether the collection stopped before all available rows were retrieved
 - `metadata`: report time zone, currency, thresholding, sampling, schema restrictions, and high-cardinality signals when GA4 returns them
 - `property_quota`: remaining GA4 Data API quota information
+- `api_version`, `page_count`, `next_offset`: API routing and collection progress
+- `export_row_count`: rows included in the CSV
 
 A short inline answer is not necessarily the full report. `inline_limit` only controls how many collected rows appear in the conversation. It does not increase collection.
 
@@ -142,16 +165,17 @@ CSV links are temporary. Download the file before its expiry.
 | `property_id` | Required | GA4 property ID | Selects the property |
 | `request_json` | Required | A valid GA4 Core `RunReportRequest` object | Defines fields, dates, filters, and ordering |
 | `profile_id` | `default` | `default`, or an Agency named profile | Selects the connected login |
-| `max_rows` | `10,000` | 1–100,000 | Maximum rows collected across paginated requests |
+| `max_rows` | Automatically determined | 1–100,000 | Defaults to 10,000 in summary mode and `export_limit` in CSV modes when omitted |
+| `page_size` | `10000` | 1–100,000 | Maximum rows requested per native Google API page |
 | `output_mode` | `summary_and_csv` | `summary`, `summary_and_csv`, `csv_only` | Controls inline rows and CSV creation |
 | `inline_limit` | `200` | 1–5,000 | Maximum collected rows shown inline |
 | `export_limit` | `50,000` | 1–100,000 | Maximum collected rows written to CSV |
 | `export_ttl_minutes` | `30` | 1–1,440 | CSV link lifetime |
 
-If `request_json.limit` is lower than `max_rows`, the request limit becomes the effective collection cap. Each GA4 page contains at most 10,000 rows, and HireOtto continues paging until it reaches the effective cap or the available result ends.
+When `max_rows` is omitted, HireOtto collects up to 10,000 rows in summary mode or up to `export_limit` in CSV modes. An explicit `max_rows` overrides this default; a lower `request_json.limit` reduces the effective collection cap. HireOtto retrieves subsequent pages within that cap. `page_size` defaults to 10,000.
 
 <Warning>
-  `export_limit` does not cause HireOtto to collect more rows. To export 50,000 rows, set `max_rows` to at least 50,000 and confirm that the response is not truncated.
+  To export up to 50,000 rows, set `export_limit` to 50000 and omit `max_rows` or set it to at least 50000. Check `returned_rows`, `row_count`, and truncation before treating the export as complete.
 </Warning>
 
 No CSV is created when GA4 returns no rows. In `csv_only` mode, an empty inline row list is expected even when the CSV contains data.
@@ -186,6 +210,66 @@ Use an exact event-name filter when you already know the implemented event. A co
 <Prompt description="For property `123456789`, find and verify the session campaign, source, and medium dimensions and compatible session, key-event, and revenue metrics. Report the previous calendar month, order by sessions descending, collect up to 50,000 rows, export CSV, and state whether the result is truncated or subject to thresholding." actions={["copy"]}>
 </Prompt>
 
+### Analyze conversion attribution
+
+Discover conversion metadata before requesting supported advertising conversion metrics. Use `run_ga4_report` with `conversionSpec` and separate requests for each attribution model.
+
+<Prompt description="For GA4 property PROPERTY_ID, discover available conversion actions and advertising reporting fields. Compare supported campaign-level attributed conversions using data-driven and last-click attribution over the last 28 complete days. Keep the two models separate and show material differences. Do not modify attribution settings." actions={["copy"]}>
+</Prompt>
+
+Changing the attribution model in a reporting request does not change the property. Do not interpret model differences as proof of incremental impact. Keep attributed conversions separate from session-scoped key events and Google Ads conversions.
+
+### Retrieve related reports in one batch
+
+<Prompt description="For GA4 property PROPERTY_ID, use one native Core batch to compare the previous 28 complete days with the preceding 28 days. Retrieve property-level sessions, active users, engaged sessions and key events in the first report, and the same metrics by session default channel group in the second. Preserve period labels and identify the largest changes." actions={["copy"]}>
+</Prompt>
+
+A two-report batch costs 10 reporting credits. Batching reduces round trips, not per-report cost. Do not sum active users across channels to reproduce the property-level total.
+
+### Compare performance using pivot reports
+
+<Prompt description="For GA4 property PROPERTY_ID, build a pivot report comparing sessions by device category and session default channel group for the previous 28 complete days. Use bounded pivot limits, preserve native pivot headers and present the result as a cross-tabulation." actions={["copy"]}>
+</Prompt>
+
+Inspect each axis for incomplete coverage. Pivot CSVs contain normalized rows rather than a formatted cross-tab.
+
+### Understand conversion journeys using funnels
+
+Independent event counts do not establish ordered progression through the same users' journeys.
+
+<Prompt description="For GA4 property PROPERTY_ID, analyze a closed funnel from session_start to page_view to scroll over the last 28 complete days. Compare progression by device category, show where users drop off, and separate findings from hypotheses." actions={["copy"]}>
+</Prompt>
+
+See [Build GA4 funnel explorations with AI](/google-analytics/funnel-exploration) for open and closed funnels, filters, timing constraints, segments, next actions, and trends.
+
+## Run a weekly GA4 performance review
+
+HireOtto includes a built-in `ga4-performance-review` skill for comparable-period analysis, acquisition-channel changes, and targeted investigation.
+
+<Prompt description="Review my GA4 website performance over the last week compared with the previous week. Tell me what changed, what drove the changes, and what I should investigate or act on. Use property PROPERTY_ID." actions={["copy"]}>
+</Prompt>
+
+The default workflow starts with property-level totals and acquisition-channel performance in one native Core batch. Weekly reviews use consecutive seven-day windows ending three calendar days before today in the property's timezone; monthly reviews default to equivalent 28-day periods. Explicit requested dates take precedence. The lag is a conservative convention, not a guarantee of finalized data.
+
+Baseline metrics include sessions, active users, engaged sessions, key events and session key-event rate. Investigate the largest material change using at most two additional constituent reports when needed. Inspect configuration once if timezone or measurement settings warrant it.
+
+| Workflow stage | Credits |
+| --- | --- |
+| Two baseline reports | 10 |
+| Up to two additional reports | 5 each |
+| Optional configuration inspection | 2 |
+
+The default reporting budget is 10–20 credits, plus optional configuration and necessary discovery, metadata or compatibility calls. This is a workflow instruction, not a server-enforced spending limit.
+
+Configuration establishes what is configured; reports establish what GA4 observed. Neither proves the business outcome. Unusual traffic does not prove bot activity, and key events do not necessarily represent qualified conversions.
+
+Native skill retrieval has been tested in Claude. Clients that cannot retrieve MCP resources can use the underlying reporting tools with the same bounded approach:
+
+<Prompt description="Review GA4 property PROPERTY_ID for two comparable weekly periods. Start with property totals and channel performance in one native Core batch. Use at most two additional reports and one configuration inspection if needed. Do not call other platforms without approval. Separate observed changes from hypotheses, report credits consumed and propose further investigation rather than exceeding the budget." actions={["copy"]}>
+</Prompt>
+
+The skill does not schedule recurring reports itself. Cross-platform investigation requires explicit user direction.
+
 ## Filters and ordering
 
 Use `dimensionFilter` for dimensions and `metricFilter` for metrics. Do not place a metric in a dimension filter or a dimension in a metric filter.
@@ -212,8 +296,8 @@ For repeatable reports, specify the sort explicitly. For example, order by sessi
 This workflow can read:
 
 - Reporting metadata for the selected property
-- Core report rows, totals, minimums, maximums, response metadata, and quota status
-- Property configuration needed to orient the report, including streams, key events, Ads links, and custom definitions
+- Standard and conversion attribution reports, native Core batches, pivot reports, and funnel explorations, with available response metadata and quota information
+- Property configuration across 24 selectable sections, including attribution, retention, audiences, channel groups, integrations, and web-stream settings
 
 It cannot:
 
@@ -266,3 +350,5 @@ This separates three decisions: whether the question is well-defined, whether GA
 - [Google Analytics Data API overview](https://developers.google.com/analytics/devguides/reporting/data/v1)
 - [Check GA4 field compatibility](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/checkCompatibility)
 - [GA4 Data API limits and quotas](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas)
+
+- [Build GA4 funnel explorations with AI](/google-analytics/funnel-exploration)
