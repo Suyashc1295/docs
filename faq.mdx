@@ -139,7 +139,27 @@ HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google
 
 <AccordionGroup>
   <Accordion title="What does GA4 beta support?">
-    The GA4 server can list accessible accounts and properties, inspect property configuration and metadata, check report compatibility, run standard reports, and run realtime reports. Access is read-only, so it cannot create or modify GA4 properties, events, audiences, or settings.
+    HireOtto supports property discovery, 24 selectable configuration sections, metadata and compatibility checks, standard and conversion attribution reports, native batches and pivots, funnel exploration, realtime reporting, and a built-in performance review skill. GA4 is read-only. See the [tools reference](/google-analytics/tools-reference).
+  </Accordion>
+
+  <Accordion title="Can I analyze GA4 conversion funnels with AI?">
+    Yes. Use native open and closed funnels, page-specific steps, timing constraints, segments, breakdowns, next actions, and trends. See the [funnel guide](/google-analytics/funnel-exploration).
+  </Accordion>
+
+  <Accordion title="Can I compare conversion attribution models?">
+    Yes, where the property supports conversion reporting. Discover available conversion actions and advertising fields before requesting supported models such as data-driven or last-click. Reporting does not modify the property's configured model.
+  </Accordion>
+
+  <Accordion title="Can HireOtto review GA4 performance each week?">
+    Yes. The built-in skill starts with two baseline reports and adds targeted investigation when useful. Native skill retrieval depends on the AI client; underlying reporting tools remain available. See the [weekly review workflow](/google-analytics/custom-reporting#run-a-weekly-ga4-performance-review).
+  </Accordion>
+
+  <Accordion title="Do I need to reconnect GA4 for the expanded tools?">
+    No additional Google OAuth permissions are required. Refresh the MCP connection if the latest tools do not appear. Reauthorize Google only if the existing authorization is missing, revoked, or no longer works.
+  </Accordion>
+
+  <Accordion title="Can HireOtto retrieve GA4 configuration change history?">
+    Not currently. Google requires broader OAuth permissions for change history; HireOtto retains read-only authorization.
   </Accordion>
 
   <Accordion title="How current is GA4 realtime data?">
