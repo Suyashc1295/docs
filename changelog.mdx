@@ -6,6 +6,30 @@ description: "Follow the latest HireOtto updates for advertising, measurement, o
 
 ## December 2026
 
+### Expanded GA4 reporting and conversion attribution
+
+Added native Core batches, single and batch pivot reports, and supported conversion attribution reporting. Metadata includes saved comparisons and available conversion actions; Core compatibility checks accept filters. Standard reporting includes configurable pagination, clearer coverage, quota information and structured errors.
+
+See the [GA4 reporting guide](/google-analytics/custom-reporting).
+
+### Built-in GA4 performance review skill
+
+Introduced a bounded comparable-period workflow for website performance and acquisition changes, starting with two baseline reports in one batch. Native retrieval has been tested in Claude; other clients can use the underlying tools.
+
+See the [weekly review workflow](/google-analytics/custom-reporting#run-a-weekly-ga4-performance-review).
+
+### GA4 funnel exploration
+
+Added native open and closed funnels with step filters, sequencing, timing, segments, breakdowns, next actions and trends. Each successful request returns two subreports with optional separate CSV exports.
+
+See the [funnel exploration guide](/google-analytics/funnel-exploration).
+
+### Expanded GA4 configuration inspection
+
+Expanded six default sections to 24 selectable sections, including attribution, retention, reporting identity, audiences, channel groups, calculated metrics, annotations, integrations and web-stream settings. Existing default requests remain backward-compatible. GA4 remains read-only with no additional Google OAuth permissions.
+
+See the [tools reference](/google-analytics/tools-reference).
+
 ### Search Console API expansion
 
 HireOtto now supports all ten methods of the standard Google Search Console API, including property and sitemap management with explicit confirmation for destructive actions.
@@ -73,7 +97,7 @@ Search Console uses a separate Google permission from Google Ads. Recent data ma
 
 Improved recent change-history date handling and validation for future campaign start dates. Tool responses now carry clearer server, operation, and requested-resource context, making it easier to confirm that a result belongs to the intended account and workflow when several servers or chats are active.
 
-Google Ads and LinkedIn Ads support selected user-directed changes to platform entities. Google Analytics 4, Google Tag Manager, and Google Search Console remain read-only with respect to their connected platforms. Actions run only when the connected client requests them. Review account IDs, budgets, dates, targeting, and bulk changes before approval, then verify significant changes in Google Ads.
+Google Ads and LinkedIn Ads support selected user-directed changes to platform entities. At the time of this update, Google Analytics 4, Google Tag Manager, and Google Search Console were read-only with respect to their connected platforms. Update, December 2026: Search Console now also supports property and sitemap management with explicit confirmation for destructive operations. Actions run only when the connected client requests them. Review account IDs, budgets, dates, targeting, and bulk changes before approval, then verify significant changes in Google Ads.
 
 ## Try the new workflows
 
