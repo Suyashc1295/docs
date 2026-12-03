@@ -46,10 +46,10 @@ Core access is available on the free trial, Starter, Pro, and Agency. The scope 
 - **Google Ads**: read performance data, export reports, and use supported account actions. HireOtto acts only when your connected AI client calls a tool; review important or bulk changes before applying them.
 - **Google Tag Manager**: inspect accounts, containers, workspaces, tags, triggers, variables, folders, and tag wiring. The current server is read-only and does not publish container changes.
 - **Google Search Console**: analyze organic query and page performance, track page-level rankings, inspect URL indexing, manage properties and sitemaps, and export supported reports. Connect a Google account with the appropriate property permissions. Destructive operations require explicit confirmation.
-- **Google Analytics**: run property discovery, standard reports, date comparisons, and basic realtime reporting. Google Analytics access is currently in beta and requires the relevant Google permission.
+- **Google Analytics**: discover properties, inspect measurement configuration, analyze acquisition and conversion attribution, run native batch and pivot reports, explore funnels, review website performance and retrieve realtime data. GA4 remains read-only and in beta.
 - **LinkedIn Ads:** Analyze performance, explore targeting, manage supported image assets, create campaign objects as drafts, and make supported changes. Available in beta, subject to your connected LinkedIn account and Page permissions.
 
-Audit workflows and multiple connected Google profiles require Agency. Starter and Pro do not include audits. LinkedIn Ads beta is included in all current plans, subject to the same credit limits and applicable platform permissions.
+Dedicated Google Ads audit tools and multiple connected Google profiles require Agency. Starter and Pro can use core reporting tools and built-in GA4 and Search Console review workflows. LinkedIn Ads beta is included in all current plans, subject to the same credit limits and applicable platform permissions.
 
 ---
 
@@ -64,6 +64,23 @@ Credits measure usage across HireOtto tools. Simple discovery and listing work u
 - Starter and Pro balances reset at the start of each billing period. Unused credits do not roll over.
 
 When a limited plan reaches its credit allowance, credit-consuming actions stop until the next billing period or until you upgrade. Free utility actions, such as checking billing status, remain available so you can see the reason and next step.
+
+## Google Analytics reporting credits
+
+| GA4 operation | Credits |
+| --- | --- |
+| Account and property discovery | 1 |
+| Configuration inspection | 2 |
+| Reporting metadata | 1 |
+| Compatibility check | 1 |
+| Standard or conversion report | 5 |
+| Native batch or pivot reporting | 5 per constituent report |
+| Funnel exploration | 5 including both subreports |
+| Realtime report | 5 |
+
+Batching reduces round trips, not per-report cost. The performance review skill starts with two baseline reports (10 credits) and allows up to two optional reports (20 reporting credits total), plus one optional configuration inspection (2 credits). Necessary discovery, metadata and compatibility calls can add cost. This workflow budget is not a server-enforced spending limit.
+
+CSV generation and internal standard-report pagination do not add separate reporting charges. See the [GA4 tools reference](/google-analytics/tools-reference).
 
 ## How to check your balance
 
@@ -120,7 +137,7 @@ If the new plan does not appear, refresh or reconnect your HireOtto server and c
 
 ## Tips for getting more out of your credits
 
-**Use** `summary `**mode for quick checks,** `csv_only `**for bulk exports.** Performance reports let you choose how results come back. `summary` is the default and works well for scanning a handful of campaigns. If you're pulling data across 50\+ campaigns for a spreadsheet, use `csv_only` — same credit cost, cleaner output.
+**Choose summary mode for quick checks and CSV-only mode for bulk exports.** Default output modes vary: standard GA4 reports default to summary plus CSV; GA4 batch, pivot, funnel and realtime reports default to summary. CSV-only output returns collected rows without a large inline response.
 
 **Filter before you pull.** Most report actions accept a `campaign_id` or `adgroup_id` filter. If you only need one campaign's keyword data, pass the campaign ID — it limits what gets fetched and keeps responses manageable.
 
