@@ -174,7 +174,7 @@ If your AI client supports scheduled tasks, ask it to run the same analysis ever
 HireOtto supplies the reporting tools and workflow instructions. Scheduling and persistent report history are handled by your AI client.
 
 <Note>
-  The built-in skill has been tested with automatic discovery and retrieval in Claude. ChatGPT currently discovers the skill reference but uses the underlying reporting tools when MCP resource retrieval is unavailable.
+  The built-in rank-tracking skill has been successfully retrieved in Claude. Native MCP skill discovery and retrieval vary by AI client; they have not been reliably verified in ChatGPT. When native skill retrieval is unavailable, including in some ChatGPT configurations, the same workflow can run through HireOtto's underlying Search Console reporting tools.
 </Note>
 
 Search Console's average position is an impression-based metric, not a fixed live search ranking. A query missing from one period may have been omitted because of privacy thresholds or reporting limits.
@@ -295,7 +295,6 @@ See the [Search Console MCP tools reference](/search-console/tools-reference) fo
 - URL inspection: 2 credits per successful call.
 - Search performance reports: 5 credits per successful call.
 - Agency includes unlimited credits.
-- Each successful property, sitemap, URL-inspection, or performance request uses 5 HireOtto credits. Agency includes unlimited credits.
 - Authentication starts the permission flow but does not retrieve Search Console data.
 - The default Google connection is `default`; current public plan guidance reserves additional named profiles for Agency.
 - Inline output is limited to 5,000 rows per performance request.
