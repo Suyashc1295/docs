@@ -4,7 +4,7 @@ description: "See which servers and capabilities are available on Free, Starter,
 sidebarTitle: "Feature & entitlement matrix"
 ---
 
-Every current HireOtto plan includes Google Ads, LinkedIn Ads, Google Tag Manager, Google Search Console, and Google Analytics 4. LinkedIn Ads and GA4 are in beta. Google Ads, LinkedIn Ads, and Search Console support selected read and write workflows, while Tag Manager and GA4 are read-only. Agency adds unlimited credits, audits, multiple connected Google profiles, team billing, and two seats.
+Every current HireOtto plan includes Google Ads, LinkedIn Ads, Google Tag Manager, Google Search Console, and Google Analytics 4. LinkedIn Ads and GA4 are in beta. Google Ads, LinkedIn Ads, and Search Console support selected read and write workflows. GA4 remains read-only. GTM inspection is read-only through the standard connection; additional draft and publication tools are scope-gated and not generally available. Agency adds unlimited credits, audits, multiple connected Google profiles, team billing, and two seats.
 
 # Plan entitlements
 
@@ -29,7 +29,7 @@ The access type is determined by the server, not by choosing a higher individual
 | **Server** | **Status** | **Read** | **Write** | **Key access note** |
 | :-- | :-- | :-- | :-- | :-- |
 | Google Ads | Live | Yes | Yes | Audits/profiles: Agency |
-| Tag Manager | Live | Yes | No | Profiles: Agency |
+| Tag Manager | Live | Yes | Scope-gated, not generally available | Inspection on all plans; named profiles: Agency |
 | Search Console | Live | Yes | Yes | Separate Google permission |
 | Google Analytics | Beta | Yes | No | Beta; profiles: Agency |
 | LinkedIn Ads | Beta | Yes | Yes | Access enabled; role/Page permissions |
@@ -47,7 +47,7 @@ Google Ads is live and supports both read and write workflows. You can report, i
 
 ## Google Tag Manager
 
-Tag Manager is live and read-only. It can inspect accounts, containers, workspaces, tags, triggers, variables, folders, container versions, and tag wiring, but it cannot create, edit, delete, or publish GTM changes.
+Tag Manager includes read-only inspection of accounts, containers, workspaces, tags, triggers, variables, folders, container destinations and environments, saved versions, pending changes, and explicit configuration comparisons. Native tracking health and conversion validation skills use these read operations. Draft, saved-version, and publication tools are exposed but require additional Google scopes and container permissions pending general availability; they do not turn on automatically with a higher plan.
 
 Container inventory uses the live container by default. The default response includes a summary plus CSV, shows up to 50 tag-wiring rows inline, exports up to 5,000 rows, and keeps the signed export link available for 30 minutes.
 
@@ -110,7 +110,7 @@ LinkedIn Ads is included in all current HireOtto plans as a beta server. It supp
 # What is not currently included
 
 - Enabling LinkedIn Ads does not add Lead Gen Form creation, video or document-ad uploads, LinkedIn Insight Tag validation, or CRM lead-quality analysis.
-- A higher plan does not turn Tag Manager or Google Analytics into write-capable servers.
+- A higher plan does not bypass Google editing and publication scope requirements for Tag Manager or make GA4 write-capable.
 - Search Console property and sitemap management does not include requesting indexing, ownership verification, live URL testing, or changes to website content.
 - Agency unlocks Google Ads audits and multi-profile access; it does not bypass the permissions granted to the connected Google account.
 
@@ -134,7 +134,7 @@ HireOtto access and platform permissions are separate. Reconnect the relevant Go
 
 ## A write request fails on Tag Manager or Google Analytics
 
-These servers are read-only. Make the change in the relevant platform UI, or use a supported Google Ads write workflow when the task belongs in Google Ads.
+GA4 remains read-only. GTM's inspection tools are read-only; exposed draft and publication operations require actual granted scopes and Google container permissions. If a GTM write returns `insufficient_scope`, do not repeatedly retry or reconnect before the scopes are available. Use the Google Tag Manager UI for changes in the meantime.
 
 ## A Search Console write request is blocked
 

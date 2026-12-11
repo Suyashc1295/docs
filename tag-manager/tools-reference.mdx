@@ -1,12 +1,12 @@
 ---
 sidebarTitle: "GTM MCP tools reference"
 title: "Google Tag Manager MCP tools reference"
-description: "Use HireOtto’s Google Tag Manager MCP tools to find accessible GTM resources, inspect a live container or workspace, understand how tags and triggers are wired, export that inventory, and scan public website HTML for tracking signals."
+description: "Inspect GTM accounts, container configuration, live and saved versions, workspace status, tag wiring and website tracking signals; understand permission-gated draft tools."
 ---
 
 ## **Before using the tools**
 
-Connect the remote MCP server, then run authenticate_tag_manager to authorize a Google login with access to the required Tag Manager accounts and containers. The [Tag Manager quickstart](https://docs.hireotto.com/tag-manager/quickstart) covers the complete connection flow.
+Connect the remote MCP server, then run authenticate_tag_manager to authorize a Google login with access to the required Tag Manager accounts and containers. The [Tag Manager quickstart](/tag-manager/quickstart) covers the complete connection flow. The standard Google authorization is read-only; draft editing and publication require additional scopes and Google container permissions.
 
 Free, Starter, Pro, and Agency include Tag Manager inspection. Free, Starter, and Pro use one default Google profile. Agency supports multiple connected Google profiles. Normal trial, credit, billing, entitlement, and Google permission checks still apply.
 
@@ -19,13 +19,19 @@ Free, Starter, Pro, and Agency include Tag Manager inspection. Free, Starter, an
 | list_gtm_containers | List containers under one GTM account | No |
 | lookup_gtm_container | Resolve a public GTM or destination ID to a container | No |
 | list_gtm_workspaces | List workspaces inside a container | No |
-| get_gtm_container_inventory | Inspect live or workspace configuration and tag wiring | No |
+| get_gtm_container_inventory | Inspect live, workspace, or saved-version configuration and tag wiring | No |
+| get_gtm_resource | Inspect an individual GTM resource | No |
+| get_gtm_container_configuration | Inspect container metadata, destinations, environments, or installation snippet | No |
+| get_gtm_folder_entities | Inspect tags, triggers, and variables in a workspace folder | No |
+| list_gtm_versions | List saved-version or synchronization-base headers | No |
+| get_gtm_workspace_status | Read pending changes and conflicts | No |
+| compare_gtm_configurations | Compare two explicit configuration snapshots | No |
 | scan_website_tracking | Scan public HTML for tracking and conversion-point signals | No |
 | get_billing_status | Check plan, credits, access period, and entitlements | No |
 
 ## **authenticate_tag_manager**
 
-Returns a Google authorization link. Open it, choose the Google identity that can access the required GTM resources, grant read-only Tag Manager permission, and finish the HireOtto consent step.
+Returns a Google authorization link. Open it, choose the Google identity that can access the required GTM resources, review the Google permission requested (normally read-only), and finish the HireOtto consent step.
 
 | Parameter | Required | Default | Description |
 | :-- | :-- | :-- | :-- |
@@ -109,16 +115,19 @@ The response includes workspace IDs, names, descriptions, paths, fingerprints, a
 
 ## **get_gtm_container_inventory**
 
-Returns a normalized view of tags, triggers, variables, built-in variables, folders, and joined tag wiring for either the live published container or a workspace.
+Returns a normalized view of tags, triggers, variables, built-in variables, folders, and joined tag wiring for the live published container, a selected workspace, or an explicitly selected saved version.
 
-Use source="live" when you want to understand what the published container currently serves. Use source="workspace" when reviewing draft or unpublished configuration.
+Use `source="live"` for the published configuration, `source="workspace"` for a draft, and `source="version"` with `version_id` for a saved snapshot. Latest saved does not necessarily mean live.
 
 | Parameter | Required | Default | Accepted values and behavior |
 | :-- | :-- | :-- | :-- |
 | account_id | Yes | — | GTM account ID. |
 | container_id | Yes | — | Internal GTM container ID. |
 | workspace_id | No | — | Used only with source="workspace". If omitted for a workspace request, HireOtto prefers “Default Workspace,” then falls back to the first available workspace. |
-| source | No | live | live or workspace. A workspace ID cannot be combined with live. |
+| source | No | live | `live`, `workspace`, or `version`. A workspace ID cannot be combined with `live`. |
+| version_id | With `source="version"` | — | Exact saved version to inspect. |
+| sections | No | Core inventory | Optional nonempty list of supported sections, including tags, triggers, variables, built-ins, folders, tag wiring, dependencies, and advanced entities. |
+| max_items | No | Source-dependent | Limit per fetched collection, normally 5,000 for full inventory and 500 for selected sections. |
 | profile_id | No | default | Selects the connected Google profile. |
 | include_raw | No | false | Adds Google’s underlying entity data. Leave off for normal marketer-facing reviews. |
 | output_mode | No | summary_and_csv | summary, summary_and_csv, or csv_only. Unsupported values fall back to summary_and_csv. |
@@ -136,7 +145,7 @@ Use source="live" when you want to understand what the published container curre
 - Optional raw entity fields
 - Optional flattened CSV export
 
-CSV rows represent tag-to-trigger relationships. A single tag can produce several rows when it has multiple firing or blocking triggers, so the export row count can be higher than the tag count.
+CSV rows represent tag-to-trigger relationships. A single tag can produce several rows when it has multiple firing or blocking triggers, so the export row count can be higher than the tag count. `csv_only` requires the `tag_wiring` section. Check coverage and partial errors before treating missing data as a missing or deleted entity.
 
 ### **Output modes**
 
@@ -153,6 +162,38 @@ CSV rows represent tag-to-trigger relationships. A single tag can produce severa
 
 <Prompt description="Inspect workspace 7 in account 123456, container 789012. Show tags with no firing trigger, paused tags, blocking triggers, and important Google Ads or GA4 parameters. Use summary output only." actions={["copy"]}>
 </Prompt>
+
+## **Additional read-only GTM inspection tools**
+
+These tools are available for configuration inspection with authorized read access; none publishes or edits a GTM resource.
+
+| Tool | Required identifiers | Key options and behavior |
+| :-- | :-- | :-- |
+| `get_gtm_resource` | `resource_type`, `account_id`; parent IDs or `resource_id` as applicable | Reads an account, container, workspace, destination, environment, tag, trigger, variable, folder, Google tag config, template, client, transformation, or zone. Workspace entities need account/container/workspace context. Optional `include_raw=false`. |
+| `get_gtm_container_configuration` | `account_id`, `container_id` | `sections`: `container` (default), `destinations`, `environments`, `snippet`. `max_items=500`. The snippet is installation code, not deployed-browser evidence. |
+| `get_gtm_folder_entities` | `account_id`, `container_id`, `workspace_id`, `folder_id` | Returns the folder's tags, triggers and variables, capped together by `max_items=500`. Google's retrieval-only POST does not change GTM. |
+| `list_gtm_versions` | `account_id`, `container_id` | `mode="list"` (default), `"latest"`, or `"both"`; `include_deleted=false`, `max_items=100`. Latest synchronization version is not necessarily live. |
+| `get_gtm_workspace_status` | `account_id`, `container_id`, `workspace_id` | Reads pending changes and merge conflicts relative to the workspace base; `max_items=500`. Does not synchronize or resolve anything. |
+| `compare_gtm_configurations` | `account_id`, `container_id`, `before`, `after` | Compare snapshot refs (`source="live"`, `"workspace"` with `workspace_id`, or `"version"` with `version_id`). Optional `sections`, `include_unchanged=false`, `max_changes=100`, `max_items=5000`. |
+
+All six accept optional `profile_id` (default connection). `get_gtm_resource` and `get_gtm_container_configuration` also accept `include_raw=false`. Known credential fields are redacted, but arbitrary configuration parameters may still contain sensitive data. Unsupported or truncated sections must be reported as incomplete rather than assumed absent. Comparisons are not atomic and cannot confirm that tags fired.
+
+<Prompt description="Compare a live GTM container to an unpublished workspace." actions={["copy"]}>
+Compare the live configuration for GTM account 123456 and container 789012 with workspace 7. Show changed tags, triggers and variables, plus any incomplete sections. Do not sync or publish.
+</Prompt>
+
+## **Scope-gated draft and publication operations**
+
+The connector also **exposes** draft, saved-version, and publishing tools. Their presence in an AI client's list is not permission to use them: the standard OAuth connection requests read-only GTM access, and additional editing and publication scopes are pending Google approval for general availability.
+
+- **Draft workspaces:** `create_gtm_workspace`, `update_gtm_workspace`, `sync_gtm_workspace`, `resolve_gtm_workspace_conflict`.
+- **Draft entities and variables:** `create_gtm_entity`, `update_gtm_entity`, `delete_gtm_entity`, `revert_gtm_entity`, `manage_gtm_built_in_variables`, `disable_gtm_built_in_variable`, `revert_gtm_built_in_variable`.
+- **Compilation and saved versions:** `compile_gtm_workspace`, `create_gtm_version`, `update_gtm_version`, `delete_gtm_version`, `restore_gtm_version`, `set_gtm_latest_version`.
+- **Publication and explicit rollback:** `publish_gtm_version` requires a publication-capable Google scope and the container's Publish permission.
+
+When the necessary scopes are absent, operations—including `validate_only=true` previews—may return `insufficient_scope`. Previews are not proof of Google acceptance or browser firing. Draft edits, saved-version creation and publication are separate steps; none implicitly publishes. Do not repeatedly reauthorize or retry a blocked write.
+
+For workflows you can use without GTM edits, see [Tracking health and conversion validation](/tag-manager/tracking-audits).
 
 ## **scan_website_tracking**
 
@@ -198,7 +239,7 @@ This tool has no parameters and does not consume or modify GTM data.
 
 ## **Shared behavior and limits**
 
-- **Read-only:** No current tool creates, edits, deletes, versions, or publishes GTM entities.
+- **Inspection vs writes:** The read tools above do not modify GTM. Other exposed draft, version and publishing tools are permission-gated and are not generally available through the standard read-only Google connection.
 - **Google permissions:** Results are limited to resources visible to the selected Google login.
 - **Profiles:** default is used when profile_id is omitted. Non-default profiles require Agency.
 - **Raw data:** include_raw=false is the recommended default. Enable it only when normalized fields are insufficient.

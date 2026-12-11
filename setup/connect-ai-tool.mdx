@@ -29,13 +29,13 @@ https://googleads.hireotto.com/mcp
 
 ## Google Tag Manager
 
-Use this connection to inspect Tag Manager accounts, containers, workspaces, tags, triggers, variables, folders, and tag wiring.
+Use this connection to inspect Tag Manager accounts, containers, workspaces, live and saved-version configurations, tag wiring, pending changes and configuration differences. Native tracking health and conversion validation skills are available where the AI client supports resource retrieval.
 
 ```text
 https://tagmanager.hireotto.com/mcp
 ```
 
-The current Tag Manager server is read-only. It does not create, edit, delete, or publish container changes.
+The standard GTM Google connection is read-only. Draft, saved-version and publication tools may appear in the client, but require additional granted OAuth scopes and container permissions; those writes are not generally available. See the [GTM reference](/tag-manager/tools-reference).
 
 ## Google Analytics 4 – beta
 
@@ -122,7 +122,7 @@ Connecting Google Ads does not automatically grant Search Console access. Google
 
 1. Ask: “Connect my Google Tag Manager account.”
 2. Open the authorization link and choose a Google login with access to the required Tag Manager accounts and containers.
-3. Grant read-only Tag Manager access, then ask: “List my Tag Manager accounts and containers.”
+3. Review the Google permissions requested (normally read-only Tag Manager access), then ask: “List my Tag Manager accounts and containers.”
 
 ## Google Analytics 4
 
@@ -191,7 +191,7 @@ MCP client interfaces change frequently. Look for Apps, Connectors, Tools, Integ
 
 - HireOtto uses OAuth; you do not paste Google or LinkedIn passwords, API keys, or refresh tokens into the conversation.
 - Google Ads supports both read workflows and supported account actions. Review important or bulk changes before they are applied.
-- Tag Manager and GA4 are read-only in their current releases.
+- GA4 remains read-only. GTM's standard connection supports read-only inspection; additional draft/version/publish tools are scope-gated and not generally available.
 - Search Console uses its own Google permission and is limited to the resources available to that Google login.
 - LinkedIn Ads supports read workflows and selected draft-first actions where access is enabled. Write capability depends on the connected ad-account role and LinkedIn Page permissions.
 - Disconnect the app in your AI client or revoke the relevant Google or LinkedIn authorization when access is no longer needed.

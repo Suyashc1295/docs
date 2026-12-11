@@ -5,7 +5,7 @@ sidebarTitle: "FAQs"
 keywords: ["hireotto faq", "hireotto faqs"]
 ---
 
-HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google Search Console, Google Analytics 4, and LinkedIn Ads through remote MCP servers. Google Ads supports reporting and user-directed account changes. Search Console supports reporting, URL indexing inspection, and property and sitemap management. Tag Manager is read-only. GA4 is a read-only beta. LinkedIn Ads beta supports selected read and draft-first write workflows where access is enabled. HireOtto does not make changes on its own.
+HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google Search Console, Google Analytics 4, and LinkedIn Ads through remote MCP servers. Google Ads supports reporting and user-directed account changes. Search Console supports reporting, URL indexing inspection, and property and sitemap management. Tag Manager supports read-only inspection and exposes additional scope-gated tools that are not generally available. GA4 is a read-only beta. LinkedIn Ads beta supports selected read and draft-first write workflows where access is enabled. HireOtto does not make changes on its own.
 
 ## About HireOtto
 
@@ -39,7 +39,7 @@ HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google
   </Accordion>
 
   <Accordion title="What access does each server request?">
-        Google Ads requests access that can support both reporting and the user-directed changes available in HireOtto. Search Console uses separate Google authorization that supports reporting and property and sitemap management. Tag Manager and GA4 currently provide read-only workflows. LinkedIn Ads supports reporting and selected draft-first actions where access is enabled, subject to the connected ad-account role and LinkedIn Page permissions. Supported writes remain subject to platform permissions and validation.
+        Google Ads requests access that can support both reporting and the user-directed changes available in HireOtto. Search Console uses separate Google authorization that supports reporting and property and sitemap management. Tag Manager provides read-only inspection with the standard Google grant; its additional draft and publication tools require broader Google scopes and container permissions and are not generally available. GA4 remains read-only. LinkedIn Ads supports reporting and selected draft-first actions where access is enabled, subject to the connected ad-account role and LinkedIn Page permissions. Supported writes remain subject to platform permissions and validation.
   </Accordion>
 
   <Accordion title="Why do I have to authorize each product separately?">
@@ -123,11 +123,11 @@ HireOtto connects supported AI clients to Google Ads, Google Tag Manager, Google
 
 <AccordionGroup>
   <Accordion title="Is the Tag Manager server read-only?">
-    Yes. It can inspect configuration but cannot create, edit, delete, or publish containers, workspaces, tags, triggers, variables, or versions.
+    GTM inspection remains read-only on the standard Google authorization. HireOtto now exposes draft-editing, saved-version, and publication tools, but they require additional Google OAuth scopes and container permissions that are not generally available. Seeing a tool does not confirm write access. Scope-denied requests should not be retried repeatedly. See the [GTM tools reference](/tag-manager/tools-reference).
   </Accordion>
 
   <Accordion title="What can it inspect?">
-    It can list accessible accounts, containers, and workspaces; inspect tags, triggers, variables, folders, and versions; summarize an inventory; trace tag wiring; and export supported findings. It can also scan a public website for common tracking signals and compare those signals with the container configuration.
+    It can list accounts, containers and workspaces; inspect live, workspace or saved-version inventories, individual resources, folder contents, destinations and environments; review pending changes and conflicts; and compare explicit configuration snapshots. It also scans public HTML and offers native tracking-health and conversion-validation skills. The scans and static inventories do not prove that a browser tag fired. See [tracking audits](/tag-manager/tracking-audits).
   </Accordion>
 
   <Accordion title="What are the website scan limits?">

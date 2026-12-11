@@ -1,0 +1,85 @@
+---
+title: "Audit conversion tracking with HireOtto GTM skills"
+description: "Use built-in GTM tracking health checks and conversion validation workflows with available Google Tag Manager, GA4, and Google Ads connections."
+sidebarTitle: "Tracking health & validation"
+---
+
+HireOtto's GTM connector includes native MCP skills for tracking audits and conversion validation. Skills guide an AI assistant through existing tools; they are not new Google APIs, and running a skill does not itself create, edit, or publish a Tag Manager configuration.
+
+## Choose the workflow
+
+| Skill | Use when | Platform effect |
+| --- | --- | --- |
+| `tracking-health-check` | Audit website installation, GTM configuration, tag wiring, and—when requested—related GA4 or Google Ads setup | Read-only |
+| `conversion-tracking-validator` | Investigate whether business conversion events are configured and showing activity, including changes between reporting periods | Read-only |
+| `gtm-tracking-implementation` | Plan requested GTM draft changes, required tags, triggers, variables and dependencies | Planning is read-only; execution needs additional Google editing scopes and container permissions and is not generally available |
+
+The conversion-tracking validator is also exposed as a native skill by HireOtto's GA4 and Google Ads servers. It can work with one platform alone or reconcile several relevant, connected platforms. It does **not** require you to connect every server.
+
+## Tracking health check
+
+Start with the specific website or GTM container and the business conversion you care about. For a GTM-only question, stay within GTM. A website scan is useful when checking installation, forms, or visible tracking IDs; it is unnecessary for an inventory-only review.
+
+Typical steps include:
+
+1. Resolve the intended GTM account and container, if not already known.
+2. Inspect the **live** container with `get_gtm_container_inventory` and focus on the sections relevant to the question.
+3. Review tags, triggering and blocking conditions, variables, consent-related configuration, destination identifiers, and incomplete inspection coverage.
+4. Optionally compare with the public website's server-rendered tracking signals using `scan_website_tracking`.
+5. When explicitly in scope and connected, cross-check GA4 events/key events and Google Ads conversion actions.
+
+```text
+Audit tracking readiness for https://example.com. Check the GTM installation and
+the live container configuration for the successful lead-form submission.
+If GA4 and Google Ads are connected, reconcile the corresponding event and
+conversion action. Mark browser-only behavior as unverified. Do not change anything.
+```
+
+## Conversion tracking validator
+
+Use this skill to assess a particular conversion such as a completed purchase, successful appointment booking, or confirmed lead submission. It can compare two finalized reporting windows (typically consecutive seven-day periods), and explain changes in observed activity without treating zero volume as proof of a broken implementation.
+
+```text
+Validate our generate_lead tracking in GA4 and Google Ads across the previous
+two finalized seven-day periods. Include GTM configuration only if needed to
+explain a meaningful discrepancy. Show evidence, incomplete coverage and
+checks that still require browser QA. Do not make changes.
+```
+
+The skill follows the scope of the request. A GA4-only question stays in GA4; a GTM-only inspection does not require Ads or Analytics authorization. Missing permissions must be reported as **not assessed**, rather than as missing tracking.
+
+## Planning a GTM implementation
+
+The `gtm-tracking-implementation` skill can design an unpublished draft implementation, reusing existing configuration and checking dependencies. It distinguishes planning and previews from actual edits. Google OAuth editing permissions and sufficient GTM container rights are required for execution; the corresponding write tools may be visible in your AI client before those permissions are available. Do not assume draft edits or publication are enabled.
+
+```text
+Plan a GTM implementation for confirmed demo bookings. Identify the verified
+success signal, required variables, triggers and destination events, and
+which existing entities can be reused. Return a draft-only plan; do not
+create or publish anything.
+```
+
+The implementation skill does not automatically publish or roll back a container. A saved version is not the same as the live published version.
+
+## What these checks cannot prove
+
+- A static website scan does not execute JavaScript, submit forms, or confirm that a browser tag fired.
+- GTM configuration and native compilation do not prove that GA4 or Google Ads received an event.
+- Aggregate event activity cannot prove a specific website interaction was recorded correctly.
+- `live`, `workspace`, and `version` are different configuration sources; the latest saved version need not be live.
+- Partial or truncated inspection results should not be interpreted as evidence that a missing object was deleted.
+
+Use Google Tag Assistant, GTM Preview, browser network inspection, and destination diagnostics for runtime validation. The workflows limit routine investigation and report the scope, observed evidence, caveats and follow-up checks instead of applying changes automatically.
+
+## Client compatibility
+
+Native MCP skill discovery and retrieval depend on the AI client. The underlying HireOtto tools remain usable even when the client cannot retrieve a skill resource; you can follow the same workflow by asking the assistant to use the appropriate reporting and inspection tools.
+
+## Related guides
+
+- [Connect Google Tag Manager](/tag-manager/quickstart)
+- [GTM tools reference](/tag-manager/tools-reference)
+- [Review container inventory and tag wiring](/tag-manager/container-inventory)
+- [Scan a website for tracking signals](/tag-manager/scan-website)
+- [GA4 custom reporting](/google-analytics/custom-reporting)
+- [Search Console reporting](/guides/google-search-console)

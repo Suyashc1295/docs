@@ -4,7 +4,7 @@ description: "Inspect live or workspace GTM configuration, trace tags to firing 
 sidebarTitle: "Review container & tag wiring"
 ---
 
-Use HireOtto to turn a Google Tag Manager container into a readable inventory of tags, triggers, variables, folders, and tag-to-trigger relationships. The workflow is read-only: it cannot create, edit, version, or publish anything in GTM.
+Use HireOtto to turn a Google Tag Manager container into a readable inventory of tags, triggers, variables, folders, and tag-to-trigger relationships. This inventory workflow is read-only and does not create, edit, version, or publish GTM content.
 
 Start with the live published container when you need to understand what is currently configured for production. Inspect a workspace only when you intentionally want to review draft or unpublished configuration.
 
@@ -39,8 +39,9 @@ If you have not connected Tag Manager yet, follow the [GTM quickstart](https://d
 | --- | --- | --- | --- |
 | `live` | The currently published container version | You are reviewing production configuration | Not accepted |
 | `workspace` | Draft or unpublished configuration in a GTM workspace | You are reviewing work before it is versioned or published | Optional |
+| `version` | A specific saved container version | You need to inspect historical or unpublished saved configuration | Not used; provide `version_id` |
 
-`live` is the default. A live request cannot be combined with `workspace_id`.
+`live` is the default. A live request cannot be combined with `workspace_id`. For `source="version"`, supply an explicit `version_id`; the latest synchronization version is not necessarily the live version.
 
 When `source="workspace"` and no workspace ID is supplied, HireOtto prefers a workspace named `Default Workspace`. If it is unavailable, HireOtto uses the first accessible workspace. Supply the ID when the exact workspace matters.
 
@@ -71,7 +72,10 @@ that needs human review. Use summary output only. Do not publish anything.
 | `account_id` | Yes | — | GTM account ID. |
 | `container_id` | Yes | — | Internal numeric GTM container ID, not the public `GTM-*` ID. |
 | `workspace_id` | No | — | Used only with `source="workspace"`. |
-| `source` | No | `live` | `live` or `workspace`. Other values are rejected. |
+| `source` | No | `live` | `live`, `workspace`, or `version`. Other values are rejected. |
+| `version_id` | With `source="version"` | — | Exact saved version to inspect. |
+| `sections` | No | Full core inventory | Select one or more supported sections, including tags, triggers, variables, built-ins, folders, tag wiring, dependencies, and advanced resources. |
+| `max_items` | No | Source-dependent | Maximum retrieved items per collection; defaults to 5,000 for full inventory and 500 for selected sections. |
 | `profile_id` | No | `default` | Selects the connected Google profile. Non-default profiles require Agency. |
 | `include_raw` | No | `false` | Adds Google’s underlying entity fields. Leave disabled for normal marketer-facing reviews. |
 | `output_mode` | No | `summary_and_csv` | `summary`, `summary_and_csv`, or `csv_only`. Unsupported values fall back to `summary_and_csv`. |
@@ -83,9 +87,9 @@ that needs human review. Use summary output only. Do not publish anything.
 
 ### Source context
 
-The response identifies the GTM account and container and labels the result as `live` or `workspace`.
+The response identifies the GTM account and container and labels the selected `live`, `workspace`, or `version` source.
 
-A live inventory includes available published container-version metadata. A workspace inventory includes the selected workspace details.
+A live inventory includes available published container-version metadata. A workspace inventory includes selected workspace details; a version inventory identifies the explicitly selected saved version.
 
 Always verify this context before interpreting the configuration.
 
@@ -232,15 +236,15 @@ exported row count, and whether the export was limited.
 | Inspect live published configuration | Read |
 | Inspect unpublished workspace configuration | Read |
 | Export flattened tag wiring | Read/export |
-| Create or edit tags, triggers, variables, or folders | Not supported |
-| Create versions, resolve workspace changes, or publish a container | Not supported |
+| Draft GTM edits, compilation, and saved versions | Separate tools exposed; require additional Google editing scope |
+| Live publication or explicit rollback | Separate tool exposed; requires publication scope and Google container Publish permission |
 
-HireOtto cannot bypass the permissions of the connected Google login. It also cannot apply a recommended repair. Make and publish any approved changes in Google Tag Manager.
+The inventory tools themselves are read-only. Draft and publication permissions are not generally available through the standard read-only OAuth connection. A tool appearing in the AI client does not guarantee that its Google scope has been granted. See the [tools reference](/tag-manager/tools-reference) for current availability.
 
 ## Limits and interpretation
 
 - **Configuration is not runtime evidence.** The inventory cannot prove that a browser loaded GTM, a trigger activated, consent allowed a tag, or a destination recorded data.
-- **Live and workspace are different views.** The workflow does not automatically compare them. Run both explicitly when you need a side-by-side review.
+- **Live, workspace, and saved version are different views.** The inventory does not automatically compare them. Use `compare_gtm_configurations` with explicit sources for a scoped comparison; incomplete sections must not be treated as deletions.
 - **Inline wiring can be limited.** Increase `limit` or use CSV for large containers.
 - **Exports expire.** Regenerate a signed link after its requested TTL instead of reusing the old URL.
 - **No wiring rows means no CSV export.** Use the normalized entity inventory to understand an empty or unusual result.
@@ -297,5 +301,6 @@ Move to runtime validation. Check the deployed GTM identifier, consent behavior,
 ## Related documentation
 
 - [Connect Google Tag Manager to HireOtto](https://docs.hireotto.com/tag-manager/quickstart)
-- [Google Tag Manager MCP tools reference](https://docs.hireotto.com/tag-manager/tools-reference)
+- [Google Tag Manager MCP tools reference](/tag-manager/tools-reference)
+- [Tracking health and conversion validation](/tag-manager/tracking-audits)
 - [HireOtto plans and credits](https://hireotto.com/pricing)
