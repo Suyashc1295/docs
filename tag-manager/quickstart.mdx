@@ -31,11 +31,11 @@ Connecting the MCP server and connecting Google Tag Manager are two separate ste
 1. Ask your AI client: _“Connect my Google Tag Manager account.”_
 2. Open the authorization link returned by HireOtto.
 3. Choose the Google login that has access to the required GTM accounts and containers.
-4. Grant the requested read-only Tag Manager permission.
+4. Review the Google Tag Manager permission requested. The standard connection requests read-only access.
 5. Accept HireOtto’s Terms of Use and Privacy Policy to finish the connection. Product-update emails remain optional.
 6. Close the confirmation window and return to your AI client.
 
-HireOtto requests Google’s read-only Tag Manager scope together with basic identity permissions used to identify the connected Google login. It stores the resulting connection so it can refresh access when needed. You never paste a Google password, access token, or refresh token into the conversation.
+HireOtto's standard authorization requests the read-only Tag Manager scope and basic identity permissions. Additional draft-editing and publication scopes require separate Google approval and actual grants. It stores the resulting connection so it can refresh access when needed. You never paste a Google password, access token, or refresh token into the conversation.
 
 ## **Verify the connection**
 
@@ -69,7 +69,10 @@ After authentication, HireOtto can read:
 - Tags, firing triggers, blocking triggers, and trigger conditions
 - User-defined and built-in variables
 - Folders
-- Live published container inventory or a selected workspace inventory
+- Live published, selected workspace, or explicitly selected saved-version inventory
+- Individual resource and folder inspection, container destinations and environments
+- Saved-version headers, workspace pending changes, and explicit configuration comparisons
+- Native tracking health check and conversion tracking validation workflows
 - Structured tag-wiring summaries and CSV exports
 
 The server can also scan public website HTML for GTM, GA4, Google Ads, forms, booking tools, consent signals, and related tracking clues. That scan is read-only and separate from GTM authorization. It inspects static HTML, so it cannot prove that interaction-based tags fire correctly on JavaScript-rendered pages.
@@ -82,10 +85,11 @@ The server can also scan public website HTML for GTM, GA4, Google Ads, forms, bo
 | Review live or workspace tag wiring | Read |
 | Export inventory to CSV | Read/export |
 | Scan a public website for tracking signals | Read-only external scan |
-| Create or edit tags, triggers, variables, or folders | Not supported |
-| Create container versions or publish a container | Not supported |
+| Create or edit draft GTM entities | Tools exposed, additional Google editing scope required |
+| Create saved versions | Tools exposed, additional Google editing scope required |
+| Publish or roll back to a saved version | Tool exposed, additional publication scope and container Publish permission required |
 
-HireOtto’s OAuth permission and current tools are read-only. Any change to a GTM container must still be reviewed and made in Google Tag Manager.
+Inspection works with the standard read-only authorization. Other tools can be visible in the AI client before their required Google scopes are granted; additional write scopes are pending general approval. An unavailable write does not block inspection. Do not retry a denied write or repeatedly reconnect to obtain an unapproved scope. See the [tools reference](/tag-manager/tools-reference) for the availability distinction.
 
 ## **Useful first requests**
 
@@ -137,4 +141,4 @@ Tag Manager inspection is available across plans, but the free trial ends after 
 
 ## **Next step**
 
-Once the account and container are verified, continue with the Tag Manager tools reference or the container inventory and tag-wiring guide. For a first review, inspect the live published container and keep the request read-only.
+Once the account and container are verified, continue with the [tools reference](/tag-manager/tools-reference), [container inventory](/tag-manager/container-inventory), or [tracking audit workflows](/tag-manager/tracking-audits). For a first review, inspect the live published container and keep the request read-only.
