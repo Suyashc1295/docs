@@ -72,6 +72,7 @@
               "tag-manager/quickstart",
               "tag-manager/tools-reference",
               "tag-manager/container-inventory",
+              "tag-manager/tracking-audits",
               "tag-manager/scan-website"
             ]
           },
