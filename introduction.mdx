@@ -19,7 +19,7 @@ Each HireOtto server exposes a defined set of tools. Access is limited by the Hi
 | --- | --- | --- | --- |
 | Google Ads | Available | Report, analyze, research, audit, create, and update supported Google Ads entities | Read and supported writes |
 | LinkedIn Ads | Available | Inspect Campaign Manager, report performance and professional demographics, research targeting, manage supported images, create drafts, and make selected updates | Read and selected writes |
-| Google Tag Manager | Available | Inspect accounts, containers, workspaces, tags, triggers, variables, folders, and tag wiring; scan public pages for tracking signals | Read-only |
+| Google Tag Manager | Available | Inspect live, workspace, and saved GTM versions, tag wiring, changes, and tracking health; scan public pages for tracking signals | Read-only inspection; broader edits scope-gated |
 | Google Search Console | Available | Query organic performance, track page rankings, inspect URL indexing, and manage properties and sitemaps | Read and supported writes |
 | Google Analytics 4 | Beta | Analyze acquisition, conversion attribution, batch and pivot reports, funnel journeys, website performance, realtime activity and measurement configuration | Read-only |
 
@@ -182,7 +182,7 @@ Treat the AI client's output as a structured starting point:
   </Card>
 
   <Card title="Tag Manager quickstart" icon="tag" href="/tag-manager/quickstart">
-    Inspect containers and tag wiring without changing GTM.
+    Inspect GTM configurations, compare versions and run tracking checks without changing GTM.
   </Card>
 
   <Card title="Search Console quickstart" icon="magnifying-glass" href="/search-console/quickstart">
