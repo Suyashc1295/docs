@@ -111,6 +111,12 @@ Use camelCase inside `request_json` and snake_case for the outer HireOtto parame
 
 The outer `property_id` determines the property. A `property` value inside `request_json` does not override it.
 
+### Missing dimension values
+
+For a supported realtime dimension, use `emptyFilter` in the native `dimensionFilter` to match missing values, or wrap that expression in `notExpression` to exclude them. HireOtto migrates supported legacy exact `(not set)` and in-list dimension filters. Google's announced early-2027 change replaces the legacy placeholder with an empty string; report rows preserve the native returned values.
+
+A blank dimension is not a zero metric or evidence of no recent activity. See [filter missing dimension values](/google-analytics/custom-reporting#filter-missing-dimension-values) for request examples and migration boundaries.
+
 ## Choose realtime fields
 
 Realtime and Core historical reporting use different field sets. A field that works in a standard report may be unavailable in realtime, and the Core compatibility checker does not validate realtime requests.
