@@ -661,6 +661,16 @@ Realtime uses a different field set from Core reporting. Examples include `count
 
 Realtime returns `row_count`, `returned_rows`, `inline_row_count`, and a window note, but no Core-style `truncated` flag. Compare the counts yourself. A realtime snapshot changes as new activity arrives and older activity leaves the window; repeated calls are not a stable historical export.
 
+## Missing dimension value compatibility
+
+Use native `emptyFilter` in dimension filter expressions for missing values and wrap the expression in `notExpression` for exclusions. Google has announced an early-2027 transition from `(not set)` to empty strings.
+
+HireOtto migrates supported legacy exact `(not set)` string filters and in-list entries for Core (including conversion reports), batch and pivot reporting, realtime reports, Core compatibility checks and the top-level funnel dimension filter. Nested logical expressions and supported comparison filters are covered. Explicit empty-string comparisons, regexes, unrelated string filters and metric filters are not rewritten.
+
+Funnel step, segment and parameter filter schemas do not document EmptyFilter support; HireOtto rejects legacy exact or in-list missing-value comparisons and EmptyFilter in those contexts instead of changing the scope. Returned dimension values remain native to Google, and CSV blanks remain blank. A missing dimension value is not a zero metric or an absent row.
+
+See [filter examples and migration behavior](/google-analytics/custom-reporting#filter-missing-dimension-values) and [funnel filter limitations](/google-analytics/funnel-exploration#missing-values-in-funnel-filters).
+
 ## Output modes and export failures
 
 | Mode | Inline rows | CSV |
