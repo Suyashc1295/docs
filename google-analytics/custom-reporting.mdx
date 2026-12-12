@@ -291,6 +291,40 @@ For a single exact dimension value, a request can use:
 
 For repeatable reports, specify the sort explicitly. For example, order by sessions descending instead of accepting an unspecified row order.
 
+### Filter missing dimension values
+
+Google has announced an early-2027 change from `(not set)` to empty strings for missing dimension values. Use Google's native [EmptyFilter](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/FilterExpression) to match both representations.
+
+For example, set `dimensionFilter` to:
+
+```json
+{
+  "filter": {
+    "fieldName": "sessionSource",
+    "emptyFilter": {}
+  }
+}
+```
+
+To exclude missing values, wrap the filter in `notExpression`:
+
+```json
+{
+  "notExpression": {
+    "filter": {
+      "fieldName": "sessionSource",
+      "emptyFilter": {}
+    }
+  }
+}
+```
+
+HireOtto automatically migrates legacy EXACT `(not set)` string filters and matching in-list entries in supported dimension filter expressions, including nested groups, exclusions and comparison filters. Mixed lists retain their other values. This treats the legacy placeholder as missing rather than as a literal string. Regex filters, other string match types, metric filters and explicit empty-string comparisons are not rewritten; prefer EmptyFilter for missing-value matching.
+
+Report results preserve Google's returned dimension values, which may be `(not set)` or an empty string. When comparing periods, group these representations consistently if the analysis concerns missing data. A blank dimension does not imply a zero metric or an absent row. CSVs retain blank fields. Existing Google connections do not need to be reauthorized.
+
+For funnels, see [missing values in funnel filters](/google-analytics/funnel-exploration#missing-values-in-funnel-filters).
+
 ## Read and write scope
 
 This workflow can read:
