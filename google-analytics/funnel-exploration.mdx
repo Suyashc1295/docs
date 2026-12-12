@@ -120,6 +120,12 @@ Use supported funnel field filters or event parameter filter expressions. For ex
 
 Choose filters that match your instrumentation and URL structure. A Core reporting dimension is not automatically a valid funnel field. See Google's [exploration API schema](https://developers.google.com/analytics/devguides/reporting/data/v1/exploration-api-schema).
 
+### Missing values in funnel filters
+
+Use native `emptyFilter` within the top-level `dimensionFilter` for missing report dimensions. HireOtto migrates supported legacy exact `(not set)` and in-list filters at that level. See [missing dimension values](/google-analytics/custom-reporting#filter-missing-dimension-values).
+
+Funnel step, segment and event-parameter filters use different schemas that do not document EmptyFilter support. HireOtto rejects legacy exact or in-list missing-value comparisons and EmptyFilter in those filter types instead of silently changing the funnel population. Move a condition to the top-level dimension filter only if report-wide filtering is equivalent to your intended analysis; otherwise use a Core report to investigate missing dimensions.
+
 ## Control sequencing and timing
 
 Use `isDirectlyFollowedBy` on a step when it must immediately follow the preceding step. Use `withinDurationFromPriorStep` to constrain elapsed time, for example `"3600s"` for one hour.
