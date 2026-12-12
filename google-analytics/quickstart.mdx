@@ -115,6 +115,10 @@ A good reporting prompt specifies:
 
 For decision-making, keep the date range and raw values visible. A percentage change without its denominator can overstate a small movement.
 
+<Note>
+  Google has announced a change to missing dimension values in early 2027, from `(not set)` to empty strings. HireOtto supports native EmptyFilter and migrates supported legacy missing-value dimension filters. Existing Google connections do not need to be reauthorized. See [filter missing dimension values](/google-analytics/custom-reporting#filter-missing-dimension-values) for examples and limitations.
+</Note>
+
 ## Review your website performance
 
 <Prompt description="Review my GA4 website performance over the last week compared with the previous week. Tell me what changed, what drove the changes, and what I should investigate or act on. Use property PROPERTY_ID." actions={["copy"]}>
