@@ -38,7 +38,7 @@ Refresh accounts for `xyz@gmail.com`.
 
 ## Account hygiene
 
-Five point-in-time checks you can run on any account. Good first step whenever you take on a new account or do a quarterly review.
+`account_review` runs one read-only check at a time. Each successful check costs 3 credits. These checks are available with core Google Ads access.
 
 **What you can check**
 
@@ -52,18 +52,18 @@ Five point-in-time checks you can run on any account. Good first step whenever y
 **Options**
 
 - Account to audit (required; HireOtto will ask if you have multiple)
-- For auto-tagging: whether to apply the fix, or just report
-- For auto-apply: whether to disable the subscriptions, or just report
 - For negative keywords: optionally filter to a specific campaign
 
 **Example prompts**
 
 ```text
-Run a full hygiene audit on account [CUSTOMER_ID].
+Review auto-tagging and auto-apply subscriptions for account [CUSTOMER_ID]. Report the current settings without making changes.
 ```
 
+**Applying a fix changes the account.** The separate `apply_account_fixes` tool enables auto-tagging with `review_autotagging` or disables supported auto-apply subscriptions with `review_autoapply`. Each successful change costs 3 credits. Use this only after reviewing the settings and deciding to change them.
+
 ```text
-Check auto-tagging for my account and turn it on if it's off.
+Enable auto-tagging for account [CUSTOMER_ID].
 ```
 
 ```text
@@ -81,6 +81,17 @@ Review the conversion tracking setup for Google Ads account [CUSTOMER_ID]. Check
 ---
 
 ## Discovery & listing
+
+Use `list_search_ads_entities` to inspect existing settings before requesting a change. Each successful lookup below costs 1 credit.
+
+| What to inspect | Read actions |
+| --- | --- |
+| Extension assets and associations | `list_extension_assets` |
+| Budgets and the campaigns using them | `list_campaign_budgets`, `list_campaigns_using_budget` |
+| Portfolio strategies and linked campaigns | `list_bidding_strategies`, `list_campaigns_using_bidding_strategy` |
+| Conversion goals and campaign overrides | `inspect`, `list_customer_goals`, `list_campaign_goals`, `list_custom_goals` |
+
+**Other account entities**
 
 Browse the structure of any account — campaigns, ad groups, keywords, ads, and negative keyword lists. These are navigation actions, not performance reports; they return IDs and status, not metrics.
 
@@ -1054,7 +1065,7 @@ Unlike conversion actions, which define the measured events, conversion goals co
 
 #### What you can do
 
-Use `manage_conversion_goals` for the following operations.
+Use `list_search_ads_entities` for inspection. Use `manage_conversion_goals` to validate or apply supported changes.
 
 **Inspect existing goals**
 

@@ -1,0 +1,41 @@
+---
+title: "Use HireOtto Marketing Skills in Claude"
+sidebarTitle: "Claude marketing skills"
+description: "Install the Claude plugin, connect your accounts, and run a focused marketing review with live data."
+---
+
+A connector gives Claude access to the accounts you authorize. A skill gives Claude a repeatable way to answer a question, such as which campaigns need attention this week.
+
+## Install and verify
+
+1. Open [Customize in Claude](https://claude.ai/customize), open **Plugins → Discover**, and search for **HireOtto Marketing Skills**.
+2. Select the plugin and click **Add**. If your workspace restricts plugins, ask an admin to enable it. You can still use an available [connector directly](/setup/connect-ai-tool).
+3. Sign in to HireOtto and authorize the platform you want to review. For Search Console, use the Google Ads connector and grant Search Console access separately.
+4. Ask Claude to list the accounts or properties you can access. Confirm the ID before requesting a report.
+
+## Choose a workflow
+
+The [plugin](https://github.com/Suyashc1295/hireotto-marketing-skills) includes nine skills. Start with the question you want answered.
+
+| Skill | What to ask |
+| --- | --- |
+| Google Ads daily operations | Which campaigns are pacing above or below budget today? |
+| Google Ads weekly optimization | Which three changes deserve a closer look this week? |
+| Google Ads account health | Which structural issues could affect delivery? |
+| LinkedIn Ads performance review | Which campaigns and creatives explain the change in lead volume? |
+| GA4 performance review | Which channels account for the drop in key events? |
+| Search Console rank tracking | Which queries lost positions for this page? |
+| Conversion tracking validator | Do the conversion counts agree across the selected sources? |
+| Tracking health check | Where are the gaps in measurement coverage? |
+
+The ninth skill covers tracking implementation. This guide focuses on the eight review workflows.
+
+## Run your first review
+
+> Use the GA4 performance review skill for property [PROPERTY_ID]. Compare the last seven complete days with the previous seven. Show the channels with the largest changes in key events and their absolute counts. Use GA4 only and ask before running additional reports.
+
+If Claude skips the skill, name it explicitly and check that the plugin is enabled. If the property is missing, verify the connected Google login and its property access.
+
+## Plan access and credits
+
+Your [HireOtto plan](/feature-entitlement-matrix) and platform permissions still apply. The dedicated Google Ads daily, weekly, and account health audits require Agency. A skill can run several tools. For example, two standard GA4 reports cost 10 credits before any discovery or follow-up calls. See [credits and billing](/credits-and-billing).

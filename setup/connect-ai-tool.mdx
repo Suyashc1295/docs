@@ -14,6 +14,18 @@ HireOtto is a hosted remote MCP service. You do not need a Google Cloud project,
 
 Add only the servers you need. Each server is a separate MCP connection, while Search Console is currently available through the Google Ads connection.
 
+# Connect from a directory
+
+| Your task | Open the listing |
+| --- | --- |
+| Use Google Ads or access Search Console | [Google Ads in Claude](https://claude.ai/directory/hireotto-google-ads-mcp) or [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176) |
+| Review LinkedIn campaigns | [LinkedIn Ads in Claude](https://claude.ai/directory/hireotto-linkedin-ads-mcp) |
+| Analyze GA4 data | [Google Analytics in Claude](https://claude.ai/directory/hireotto-google-analytics-mcp) |
+
+Select **Connect** and sign in to HireOtto. Then [authorize the marketing platform](#complete-the-platform-connection). If you already connected through a listing, skip manual setup for that server.
+
+For guided reviews in Claude, [install HireOtto Marketing Skills](/setup/marketing-skills).
+
 # Choose the HireOtto server URLs
 
 ## Google Ads and Search Console
@@ -63,7 +75,7 @@ LinkedIn Ads beta is included in all current HireOtto plans. Read and write capa
 
 # Connect HireOtto to your AI client
 
-The menu names below reflect the current client interfaces. Admin controls and feature availability can vary by plan or workspace.
+Use these manual steps if a listing is unavailable or your workspace requires a custom connection. Menu names and access vary by client and workspace.
 
 ## Claude
 
@@ -72,13 +84,13 @@ The menu names below reflect the current client interfaces. Admin controls and f
 3. Give the connection a clear name, such as HireOtto — Google Ads, and paste the matching server URL.
 4. Select Add, then Connect, and complete the authorization prompt.
 
-Claude Free accounts currently support one custom connector. Pro and Max users can add custom connectors directly; Team and Enterprise workspaces have owner-managed setup.
-
 ## ChatGPT
 
-1. Open Plugins → '\+' and provide the HireOtto server endpoint.
-2. Give the connection a clear name, such as HireOtto – Google Ads, and paste the matching server URL.
-3. Select Add, then Sign in, and complete the authorization prompt.
+For Google Ads, use [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176). For another server, use a custom connection if your workspace allows it.
+
+1. In ChatGPT settings, open Apps or Plugins and enable developer mode if required.
+2. Choose the option to create a custom app or plugin and paste the server URL.
+3. Choose OAuth, save the connection, and sign in to HireOtto.
 
 ## Make AI Agents
 

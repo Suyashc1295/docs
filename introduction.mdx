@@ -11,6 +11,14 @@ Use it to ask questions, investigate performance, inspect measurement configurat
   HireOtto is an execution layer, not an autonomous media buyer. Your AI client can use the tools and data you authorize, but the marketer still owns the objective, business context, interpretation, and approval of consequential changes.
 </Info>
 
+## Start with your AI assistant
+
+- **Claude** — Choose [Google Ads in Claude](https://claude.ai/directory/hireotto-google-ads-mcp), [LinkedIn Ads in Claude](https://claude.ai/directory/hireotto-linkedin-ads-mcp), or [Google Analytics in Claude](https://claude.ai/directory/hireotto-google-analytics-mcp). For a recurring task like a weekly performance review, try [HireOtto Marketing Skills](/setup/marketing-skills).
+- **ChatGPT** — Open [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176) and connect HireOtto.
+- **Other connections** — Follow the [manual setup guide](/setup/connect-ai-tool) for server URLs and authorization steps.
+
+For Search Console, connect Google Ads first and then authorize Search Console separately.
+
 ## What HireOtto connects
 
 Each HireOtto server exposes a defined set of tools. Access is limited by the HireOtto plan, the marketing-platform identity you connect, and that identity's permissions.
@@ -35,7 +43,7 @@ MCP, or Model Context Protocol, is a standard way for AI clients to use external
 
 The workflow has two authorization layers:
 
-1. **Connect the AI client to HireOtto.** Add the relevant remote MCP endpoint and complete the HireOtto sign-in.
+1. **Connect the AI client to HireOtto.** Choose a directory listing or add the relevant remote MCP endpoint and complete the HireOtto sign-in.
 2. **Connect the marketing platform.** From the AI client, start the Google or LinkedIn authorization flow and approve access with an identity that can open the resources you need.
 3. **Verify the resource.** Run a small read request and confirm the returned account, property, container, role, currency, and other identifiers before deeper analysis or any write.
 4. **Ask for the job.** Describe the business question or task in normal marketing language. The AI client chooses an available HireOtto tool, supplies its parameters, and returns the result in the conversation.

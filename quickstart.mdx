@@ -4,32 +4,13 @@ description: "Set up HireOtto’s Google Ads MCP server in under 5 minutes. Conn
 sidebarTitle: "Quickstart"
 ---
 
-HireOtto is a remote MCP server, so there is nothing to download or install. You add the HireOtto endpoint URL to your AI tool's configuration, authorize your Google Ads account once via OAuth, and then start managing campaigns in plain language. The steps below walk you through the full setup.
-
-For client-specific screenshots and setup details, use the dedicated guide: [Connect HireOtto to Claude, ChatGPT, and Make](/setup/connect-ai-tool).
+Connect your AI assistant to HireOtto, then authorize the Google Ads accounts you want to use.
 
 <Steps>
-  <Step title="Get your HireOtto endpoint URL">
-    Your endpoint URL looks like this:
+  <Step title="Connect to HireOtto">
+    Open [Google Ads in Claude](https://claude.ai/directory/hireotto-google-ads-mcp) or [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176). Select **Connect** and sign in to HireOtto.
 
-    ```text
-    https://googleads.hireotto.com/mcp
-    ```
-
-    Keep this URL handy — you'll paste it into your AI tool's config in the next step.
-  </Step>
-  <Step title="Add HireOtto to your AI tool">
-    Choose your AI tool below and follow the configuration steps.
-
-    After saving the config file, restart your AI tool so it picks up the new server.
-
-    - **Claude Web** — Settings → Connectors → Add Custom Connector.
-    - **ChatGPT** — Settings → Apps → Advanced settings → Enable Developer Mode (this is to allow adding custom servers) Once enabled, you'll see a 'Create app' button. Use that, paste the server URL, select `OAuth` as the Authentication and Create.
-    - [**Make.com**](http://Make.com)  — open an AI agent → click '\+' icon next to MCP → Add→ select by searching `googleads` . You don't need the server URL here as HireOtto is already integrated with Make - neat right!
-
-    <Info>
-      Once the server is added, you'll see a Google sign‑in window. This is a quick handshake so HireOtto can recognize your workspace. Simply complete the flow.
-    </Info>
+    For Make or a custom connection, follow the [client setup guide](/setup/connect-ai-tool) using `https://googleads.hireotto.com/mcp`.
   </Step>
   <Step title="Authorize your Google Ads account">
     HireOtto needs read/write access to your Google Ads account. Initiate a new chat in your AI tool and say something like `Connect Google Ads` or `Authenticate Google Ads.`
@@ -55,7 +36,7 @@ For client-specific screenshots and setup details, use the dedicated guide: [Con
     | Retargeting - Display  | Paused  | $20.00       | 0               |
     ```
 
-    If you see your campaigns, HireOtto is connected and working. If you see an error, check that you saved the config file correctly and restarted your AI tool.
+    If you see your campaigns, HireOtto is connected and working. If you see an error, verify that HireOtto is connected and that the Google login you authorized has access to the selected account.
   </Step>
 </Steps>
 
