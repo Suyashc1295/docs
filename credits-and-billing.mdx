@@ -44,7 +44,7 @@ Monthly and yearly billing are available on the pricing page. Yearly billing is 
 Core access is available on the free trial, Starter, Pro, and Agency. The scope differs by server:
 
 - **Google Ads**: read performance data, export reports, and use supported account actions. HireOtto acts only when your connected AI client calls a tool; review important or bulk changes before applying them.
-- **Google Tag Manager**: inspect live, workspace and saved-version configurations, individual resources, tag wiring and version differences; use tracking health and conversion validation skills. Standard access is read-only. Additional draft and publication tools are scope-gated, pending Google approval and permissions—not unlocked by choosing a higher plan.
+- **Google Tag Manager**: inspect and compare configurations, run tracking audits, edit unpublished workspaces, manage saved versions, and explicitly publish or roll back selected versions. Supported writes are included across plans, subject to actual Google OAuth grants, container permissions and available credits. Existing users may need to reauthorize; a higher plan does not grant Google permissions.
 - **Google Search Console**: analyze organic query and page performance, track page-level rankings, inspect URL indexing, manage properties and sitemaps, and export supported reports. Connect a Google account with the appropriate property permissions. Destructive operations require explicit confirmation.
 - **Google Analytics**: discover properties, inspect measurement configuration, analyze acquisition and conversion attribution, run native batch and pivot reports, explore funnels, review website performance and retrieve realtime data. GA4 remains read-only and in beta.
 - **LinkedIn Ads:** Analyze performance, explore targeting, manage supported image assets, create campaign objects as drafts, and make supported changes. Available in beta, subject to your connected LinkedIn account and Page permissions.
@@ -128,6 +128,8 @@ If the new plan does not appear, refresh or reconnect your HireOtto server and c
 ## Plan features explained
 
 **Google Ads account checks** Core access includes individual `account_review` checks for auto-tagging, auto-apply subscriptions, conversion tracking, disapproved ads, and negative keywords. Each successful check costs 3 credits. Applying a supported fix is a separate action costing 3 credits.
+
+**Google Tag Manager writes** A supported workspace or entity creation, update, deletion or revert costs 3 credits on success or partial success. Workspace sync, conflict resolution, native compilation, setting a latest version, and publication each cost 5 credits; saving a version costs 8 credits. Other saved-version metadata/archive/restore operations cost 3 credits. State-only previews with `validate_only=true`, no-change and rejected writes are uncharged. Read operations are billed separately. A publish and an explicitly requested rollback are separate 5-credit operations. See the [complete GTM write reference](/tag-manager/tools-reference#write-tools) for costs, prerequisites and limitations.
 
 **Google Ads audits (Agency only)** The daily operations, weekly optimization, and account health audits combine multiple checks into a structured review.
 
