@@ -1,6 +1,6 @@
 ---
 title: "Connect Google Tag Manager to Claude, ChatGPT, and AI tools"
-description: "Connect HireOtto’s Google Tag Manager MCP server to inspect the accounts, containers, workspaces, tags, triggers, variables, folders, and tag wiring available to your Google login."
+description: "Connect a Google Tag Manager profile, verify access and choose which workspace, version and publication permissions to grant."
 sidebarTitle: "GTM quickstart"
 ---
 
@@ -31,11 +31,11 @@ Connecting the MCP server and connecting Google Tag Manager are two separate ste
 1. Ask your AI client: _“Connect my Google Tag Manager account.”_
 2. Open the authorization link returned by HireOtto.
 3. Choose the Google login that has access to the required GTM accounts and containers.
-4. Review the Google Tag Manager permission requested. The standard connection requests read-only access.
+4. Review the Google permissions for inspection, workspace edits, version management and publication. Grant the permissions you need.
 5. Accept HireOtto’s Terms of Use and Privacy Policy to finish the connection. Product-update emails remain optional.
 6. Close the confirmation window and return to your AI client.
 
-HireOtto's standard authorization requests the read-only Tag Manager scope and basic identity permissions. Additional draft-editing and publication scopes require separate Google approval and actual grants. It stores the resulting connection so it can refresh access when needed. You never paste a Google password, access token, or refresh token into the conversation.
+Already connected? Ask your assistant to run `authenticate_tag_manager` again for the same profile. Review the grants on the completion screen. Existing read-only connections still work for inspections. Never paste passwords or tokens into chat.
 
 ## **Verify the connection**
 
@@ -85,11 +85,13 @@ The server can also scan public website HTML for GTM, GA4, Google Ads, forms, bo
 | Review live or workspace tag wiring | Read |
 | Export inventory to CSV | Read/export |
 | Scan a public website for tracking signals | Read-only external scan |
-| Create or edit draft GTM entities | Tools exposed, additional Google editing scope required |
-| Create saved versions | Tools exposed, additional Google editing scope required |
-| Publish or roll back to a saved version | Tool exposed, additional publication scope and container Publish permission required |
+| Edit draft workspaces and entities | `tagmanager.edit.containers` and Edit access or higher |
+| Compile and create saved versions | `tagmanager.edit.containerversions` and Approve access or higher |
+| Publish or roll back to a saved version | `tagmanager.publish` and Publish access |
 
-Inspection works with the standard read-only authorization. Other tools can be visible in the AI client before their required Google scopes are granted; additional write scopes are pending general approval. An unavailable write does not block inspection. Do not retry a denied write or repeatedly reconnect to obtain an unapproved scope. See the [tools reference](/tag-manager/tools-reference) for the availability distinction.
+Keep `tagmanager.readonly` for inspection and verification. Your Google account must also have the appropriate container permissions. If you see `insufficient_scope`, reconnect that profile and grant the missing permission. A plan upgrade cannot grant Google access.
+
+Start with a draft in a dedicated web workspace. Saving a version leaves the live container unchanged. Follow the [implementation and publishing guide](/tag-manager/implementation-and-publishing) to test and release it.
 
 ## **Useful first requests**
 
@@ -137,7 +139,7 @@ Non-default profiles require Agency or Enterprise access. Use default on other p
 
 ### **The request is blocked by the plan or credits**
 
-Tag Manager inspection is available across plans, but the free trial ends after 14 days or 200 credits, whichever comes first. Starter and Pro use monthly credits; Agency includes unlimited credits. Expired access, inactive billing, exhausted credits, or a disabled entitlement can block a request.
+Tag Manager access is available across plans, but the free trial ends after 14 days or 200 credits, whichever comes first. Starter and Pro use monthly credits; Agency includes unlimited credits. Expired access, inactive billing, exhausted credits, or a disabled entitlement can block a request.
 
 ## **Next step**
 
