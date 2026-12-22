@@ -65,7 +65,7 @@ Return to your AI client and ask:
 <Prompt description="List the Search Console properties I can access. Include each property value and my permission level. Do not run a report." actions={["copy"]}>
 </Prompt>
 
-Use the returned property value exactly in later requests. HireOtto supports both Search Console property formats:
+Use the returned property value exactly in later requests. Website properties use either of these formats.
 
 ```text
 sc-domain:example.com
@@ -79,9 +79,11 @@ The first is a domain property. The second is a URL-prefix property. A URL-prefi
 
 Review the returned property and permission level before continuing. HireOtto cannot expand the access granted to the connected Google login.
 
+For a verified platform profile such as YouTube, copy the full `sc-creator-profile:` identifier from the list. Use it for property lookup and reporting only. Skip the website query example below and follow the [AI visibility guide](/search-console/ai-visibility) to compare profile results on Google.
+
 ## 4. Run a small first request
 
-Start with a narrow, completed date range:
+For a website, start with a short, completed date range. To compare Google AI clicks with overall traffic instead of reviewing queries, use the [AI visibility workflow](/search-console/ai-visibility).
 
 <Prompt description="For `sc-domain:example.com`, show clicks, impressions, CTR, and average position for the top 20 queries over the previous 28 complete days. End at yesterday. Return the rows inline and do not change anything." actions={["copy"]}>
 </Prompt>

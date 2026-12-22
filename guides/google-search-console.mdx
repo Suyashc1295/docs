@@ -40,6 +40,7 @@ Copy the returned `site_url` exactly. A domain property looks like `sc-domain:ex
 
 | Job | Use | What it returns |
 | --- | --- | --- |
+| Measure Google AI visibility | [AI visibility guide](/search-console/ai-visibility) | AI clicks and impressions as a percentage of overall results for a website or verified platform profile |
 | Find organic opportunities | Search performance | Clicks, impressions, CTR, and average position grouped by the dimensions you choose |
 | Diagnose a specific page | URL inspection | Google's indexed verdict, coverage state, crawl and fetch details, and canonical information |
 | Confirm property coverage | Property list | Exact property values and permission levels available to the connected Google login |
@@ -63,7 +64,7 @@ Start with the decision you need to make. Then request only the dimensions requi
 | How much visibility comes from branded searches? | `brandedClassification` | Branded vs non-branded performance on eligible properties |
 | How is the property performing overall? | `[]` (empty dimensions) | Aggregate clicks, impressions, CTR, and average position |
 
-Use `search_type="webMultimodal"` to analyze performance from Google Lens, Circle to Search, and image uploads to Google Search. This is distinct from dedicated generative AI search reporting.
+Use `search_type="webMultimodal"` to analyze performance from Google Lens, Circle to Search, and image uploads to Google Search. Add `scope="generativeAi"` to isolate AI results for this surface. Leave the scope at `overall` for all multimodal results.
 
 Adding dimensions makes the result more granular. It can also fragment the data and increase Search Console query load. Begin with one or two dimensions, then drill into the rows that matter.
 
