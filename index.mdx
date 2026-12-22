@@ -5,7 +5,7 @@ description: "Connect Google Ads, LinkedIn Ads, Google Tag Manager, Search Conso
 
 HireOtto connects the advertising and measurement platforms you already use to Claude, ChatGPT, Cursor, VS Code, Make, and other remote MCP-capable clients.
 
-Choose a server below, complete the platform authorization, and begin with a small read request. Google Ads supports reporting and account changes; LinkedIn Ads supports reporting and selected draft-first actions; Tag Manager, Search Console, and GA4 are read-only in their current releases.<br />
+Choose a server, authorize the relevant platform and start with a small read request. Google Ads, LinkedIn Ads, Tag Manager and Search Console support selected changes. GA4 supports read-only analysis.<br />
 
 <CardGroup cols={2}>
   <Card title="Google Ads" icon="g" href="/quickstart">
@@ -17,7 +17,7 @@ Choose a server below, complete the platform authorization, and begin with a sma
   </Card>
 
   <Card title="Google Tag Manager" icon="tools" href="/tag-manager/quickstart">
-    Set up HireOtto with Claude, Cursor, Windsurf, or any MCP client.
+    Audit live tracking, edit a workspace and publish a reviewed version.
   </Card>
 
   <Card title="Google Analytics 4" icon="chart-column" href="/google-analytics/quickstart">
@@ -31,8 +31,8 @@ Choose a server below, complete the platform authorization, and begin with a sma
 | --- | --- | --- | --- |
 | Analyze performance, inspect account structure, research keywords, create supported campaigns, or apply approved changes | Google Ads | Read and write | [Google Ads quickstart](/quickstart) |
 | Analyze Campaign Manager, research targeting, estimate audience size, or prepare supported image-led campaigns as drafts | LinkedIn Ads | Read and selected write actions | [LinkedIn Ads quickstart](/linkedin-ads/quickstart) |
-| Review a live container or workspace and trace tags to firing and blocking triggers | Google Tag Manager | Read-only | [Tag Manager quickstart](/tag-manager/quickstart) |
-| Analyze queries and pages, compare paid and organic search, inspect indexed URLs, or review sitemaps | Google Search Console | Read-only | [Search Console quickstart](/search-console/quickstart) |
+| Inspect tracking, edit a web workspace or publish a reviewed version | Google Tag Manager | Read and write | [Tag Manager quickstart](/tag-manager/quickstart) |
+| Analyze queries and pages, compare paid and organic search, inspect indexed URLs, or review sitemaps | Google Search Console | Read and write | [Search Console quickstart](/search-console/quickstart) |
 | Analyze acquisition, landing pages, events, conversions, and compatible realtime metrics | Google Analytics 4 | Read-only beta | [GA4 quickstart](/google-analytics/quickstart) |
 
 <Note>
@@ -103,13 +103,13 @@ Campaign Manager remains the final place to preview rendering, review Page ident
 
 ### Google Tag Manager
 
-The current GTM server is read-only. It can inspect live or workspace configuration, connect tags with firing and blocking triggers, export container inventory, and scan public HTML for tracking signals. It cannot create, edit, delete, or publish GTM changes, and configuration inspection does not prove that a tag fired in a browser.
+Inspect live tracking, trace trigger dependencies and apply changes to an unpublished workspace. Test the result in your browser before asking HireOtto to publish a specific saved version. See the [implementation and publishing guide](/tag-manager/implementation-and-publishing).
 
 [Browse Tag Manager tools and parameters →](/tag-manager/tools-reference)
 
 ### Google Search Console
 
-Search Console is read-only and uses a separate Google permission inside the Google Ads HireOtto connection. It can list properties and sitemaps, inspect Google's indexed information for a URL, and report organic performance by supported dimensions. It cannot change a site, sitemap, or indexing state, and URL inspection is not a live-page test.
+Review organic performance, inspect indexed URLs and manage properties and sitemaps. URL inspection reports indexed information and does not run a live-page test.
 
 [Browse Search Console tools and parameters →](/search-console/tools-reference)
 

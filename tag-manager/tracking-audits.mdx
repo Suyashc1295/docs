@@ -12,7 +12,7 @@ HireOtto's GTM connector includes native MCP skills for tracking audits and conv
 | --- | --- | --- |
 | `tracking-health-check` | Audit website installation, GTM configuration, tag wiring, and—when requested—related GA4 or Google Ads setup | Read-only |
 | `conversion-tracking-validator` | Investigate whether business conversion events are configured and showing activity, including changes between reporting periods | Read-only |
-| `gtm-tracking-implementation` | Plan requested GTM draft changes, required tags, triggers, variables and dependencies | Planning is read-only; execution needs additional Google editing scopes and container permissions and is not generally available |
+| `gtm-tracking-implementation` | Plan or apply requested changes to native tags, triggers and variables in an unpublished workspace | Draft edits require Google editing access |
 
 The conversion-tracking validator is also exposed as a native skill by HireOtto's GA4 and Google Ads servers. It can work with one platform alone or reconcile several relevant, connected platforms. It does **not** require you to connect every server.
 
@@ -48,9 +48,9 @@ checks that still require browser QA. Do not make changes.
 
 The skill follows the scope of the request. A GA4-only question stays in GA4; a GTM-only inspection does not require Ads or Analytics authorization. Missing permissions must be reported as **not assessed**, rather than as missing tracking.
 
-## Planning a GTM implementation
+## Plan and implement a tracking change
 
-The `gtm-tracking-implementation` skill can design an unpublished draft implementation, reusing existing configuration and checking dependencies. It distinguishes planning and previews from actual edits. Google OAuth editing permissions and sufficient GTM container rights are required for execution; the corresponding write tools may be visible in your AI client before those permissions are available. Do not assume draft edits or publication are enabled.
+The `gtm-tracking-implementation` skill checks for reusable entities and dependencies. Ask for a plan first if you want to review the proposed changes before applying them.
 
 ```text
 Plan a GTM implementation for confirmed demo bookings. Identify the verified
@@ -59,7 +59,7 @@ which existing entities can be reused. Return a draft-only plan; do not
 create or publish anything.
 ```
 
-The implementation skill does not automatically publish or roll back a container. A saved version is not the same as the live published version.
+To proceed, ask the assistant to apply the reviewed changes in a specific unpublished workspace. Follow the [implementation and publishing guide](/tag-manager/implementation-and-publishing) for manual testing, version creation and separate publication. The skill stops before publication.
 
 ## What these checks cannot prove
 
@@ -73,7 +73,7 @@ Use Google Tag Assistant, GTM Preview, browser network inspection, and destinati
 
 ## Client compatibility
 
-Native MCP skill discovery and retrieval depend on the AI client. The underlying HireOtto tools remain usable even when the client cannot retrieve a skill resource; you can follow the same workflow by asking the assistant to use the appropriate reporting and inspection tools.
+Automatic selection depends on the client and the task. For more consistent results, name the skill explicitly. For example, ask “Retrieve and follow `conversion-tracking-validator` from the HireOtto MCP server. Check GA4 only.” If the client cannot load MCP resources, ask it to use the underlying tools directly.
 
 ## Related guides
 

@@ -20,7 +20,7 @@ Supported reads and writes are included in Free, Starter, Pro and Agency. Actual
 Use the GTM tracking implementation skill when available. An explicit named-skill prompt can improve the chance of retrieval, but if the client cannot retrieve the resource, the same workflow can be performed through the individual tools.
 
 ```text
-Use the GTM tracking implementation skill for our selected web container.
+Retrieve and follow gtm-tracking-implementation for our selected web container.
 We need to track confirmed demo bookings. First inspect existing tags,
 triggers, variables, and conversion destinations. Identify the actual
 success signal, event name, parameters, and consent requirements.
@@ -54,11 +54,11 @@ If requested, invoke `compile_gtm_workspace` to run native quick preview (5 cred
   HireOtto does not execute webpages or interact with consent banners, forms or purchases. Even successful native compilation is not a test of tag firing.
 </Warning>
 
-Use Tag Assistant and GTM Preview in the actual browser. Check the expected success path and a path that does not succeed. Verify:
+Use Tag Assistant and GTM Preview in the actual browser. Check the expected success path and a path that does not succeed. Check each of the following.
 
-- the intended event fires only when the success signal occurs, without duplicates;
-- destination IDs, event names, parameters and any conversion value/currency are correct;
-- firing and blocking triggers and consent behavior match your requirements;
+- the intended event fires only when the success signal occurs, without duplicates.
+- destination IDs, event names, parameters and any conversion value/currency are correct.
+- firing and blocking triggers and consent behavior match your requirements.
 - browser network requests and GA4 DebugView/realtime or relevant Google Ads conversion diagnostics support the expected outcome.
 
 For important measurement changes, plan how to verify the live setup after publication.
@@ -88,7 +88,15 @@ and the previous live version that might be used for rollback.
 Wait for my explicit request to publish.
 ```
 
-After reviewing, explicitly request publication of that version. The tool uses a fresh target fingerprint and expected live ID/fingerprint, attempts publication once and verifies the observed live version and configuration. It requires actual read and publish grants and Google's container Publish permission. A target fingerprint guard is enforced by Google; the live-state comparison is not atomic, so avoid concurrent changes.
+After reviewing, explicitly request publication of that version.
+
+```text
+Publish only saved version [reviewed version ID] using the reviewed target
+and live fingerprints. Stop if either has changed. Verify the live version
+and report the previous version ID in case we need to restore it.
+```
+
+The tool uses a fresh target fingerprint and expected live ID/fingerprint, attempts publication once and verifies the observed live version and configuration. It requires actual read and publish grants and Google's container Publish permission. A target fingerprint guard is enforced by Google; the live-state comparison is not atomic, so avoid concurrent changes.
 
 A successful or acknowledged partial publication costs 5 credits. A successful API response and verified live version are configuration evidence, not proof of downstream event receipt. Repeat the manual runtime checks after publication.
 

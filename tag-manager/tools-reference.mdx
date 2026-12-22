@@ -1,16 +1,18 @@
 ---
 sidebarTitle: "GTM MCP tools reference"
 title: "Google Tag Manager MCP tools reference"
-description: "Inspect GTM accounts, container configuration, live and saved versions, workspace status, tag wiring and website tracking signals; understand permission-gated draft tools."
+description: "Use all 32 Google Tag Manager tools to inspect configurations, edit web workspaces, manage versions and publish or restore a reviewed version."
 ---
 
 ## **Before using the tools**
 
-Connect the remote MCP server, then run authenticate_tag_manager to authorize a Google login with access to the required Tag Manager accounts and containers. The [Tag Manager quickstart](/tag-manager/quickstart) covers the complete connection flow. The standard Google authorization is read-only; draft editing and publication require additional scopes and Google container permissions.
+Connect the remote MCP server and run `authenticate_tag_manager`. Choose the Google identity that has access to your container. Existing users may need to [reauthorize their GTM profile](/tag-manager/quickstart) to grant write permissions. Read-only connections can continue inspecting configurations.
 
-Free, Starter, Pro, and Agency include Tag Manager inspection. Free, Starter, and Pro use one default Google profile. Agency supports multiple connected Google profiles. Normal trial, credit, billing, entitlement, and Google permission checks still apply.
+All current plans include the supported GTM operations. Free, Starter and Pro use the default Google profile. Agency also supports named profiles. Google permissions and plan credit limits apply.
 
-## **Tool summary**
+## Connection and inspection tools
+
+These 14 tools leave the GTM configuration unchanged. The [18 write tools](#write-tools) cover drafts, versions and publication.
 
 | Tool | Use it for | Changes GTM? |
 | :-- | :-- | :-- |
@@ -31,7 +33,7 @@ Free, Starter, Pro, and Agency include Tag Manager inspection. Free, Starter, an
 
 ## **authenticate_tag_manager**
 
-Returns a Google authorization link. Open it, choose the Google identity that can access the required GTM resources, review the Google permission requested (normally read-only), and finish the HireOtto consent step.
+Open the returned authorization link, review the requested permissions and finish the HireOtto consent step. Check the completion screen for the permissions you granted. Reconnect the same profile if a required grant is missing.
 
 | Parameter | Required | Default | Description |
 | :-- | :-- | :-- | :-- |
@@ -182,18 +184,47 @@ All six accept optional `profile_id` (default connection). `get_gtm_resource` an
 Compare the live configuration for GTM account 123456 and container 789012 with workspace 7. Show changed tags, triggers and variables, plus any incomplete sections. Do not sync or publish.
 </Prompt>
 
-## **Scope-gated draft and publication operations**
+## Write tools
 
-The connector also **exposes** draft, saved-version, and publishing tools. Their presence in an AI client's list is not permission to use them: the standard OAuth connection requests read-only GTM access, and additional editing and publication scopes are pending Google approval for general availability.
+Use these operations on a web container. Specify `account_id` and `container_id`, plus `workspace_id` for changes to an existing workspace or `version_id` for an existing saved version. `profile_id` is optional. For a worked example, see the [implementation and publishing guide](/tag-manager/implementation-and-publishing).
 
-- **Draft workspaces:** `create_gtm_workspace`, `update_gtm_workspace`, `sync_gtm_workspace`, `resolve_gtm_workspace_conflict`.
-- **Draft entities and variables:** `create_gtm_entity`, `update_gtm_entity`, `delete_gtm_entity`, `revert_gtm_entity`, `manage_gtm_built_in_variables`, `disable_gtm_built_in_variable`, `revert_gtm_built_in_variable`.
-- **Compilation and saved versions:** `compile_gtm_workspace`, `create_gtm_version`, `update_gtm_version`, `delete_gtm_version`, `restore_gtm_version`, `set_gtm_latest_version`.
-- **Publication and explicit rollback:** `publish_gtm_version` requires a publication-capable Google scope and the container's Publish permission.
+<Warning>
+  Write tools default to `validate_only=false`, which applies the requested operation. Set `validate_only=true` for a free state check. Previews still need the relevant permissions and do not compile or publish. Separate inspection calls use credits.
+</Warning>
 
-When the necessary scopes are absent, operations—including `validate_only=true` previews—may return `insufficient_scope`. Previews are not proof of Google acceptance or browser firing. Draft edits, saved-version creation and publication are separate steps; none implicitly publishes. Do not repeatedly reauthorize or retry a blocked write.
+### Workspace and entity changes
 
-For workflows you can use without GTM edits, see [Tracking health and conversion validation](/tag-manager/tracking-audits).
+| Tool | Inputs and behavior | Credits |
+| --- | --- | ---: |
+| `create_gtm_workspace` | Supply a name and optional description. Check the returned ID if the workspace already exists. | 3 |
+| `update_gtm_workspace` | Update the name or description using the current fingerprint. | 3 |
+| `create_gtm_entity` | Set `entity_type` to tag, trigger, variable or folder and provide native `configuration`. Use real IDs for dependencies. | 3 |
+| `update_gtm_entity` | Supply the entity type, ID, fingerprint and configuration. Omitted top-level fields stay intact. Supplied arrays and objects replace the entire field. Renaming and type changes are unsupported. | 3 |
+| `delete_gtm_entity` | Remove an unreferenced entity. Specify its origin and current fingerprint. Avoid concurrent edits during deletion. | 3 |
+| `revert_gtm_entity` | Revert an unreferenced change. For inherited entities, specify `entity_origin="inherited"` and `expected_base_version_id`. Check for a partial result if the actual workspace base differs. | 3 |
+| `manage_gtm_built_in_variables` | Enable up to 20 missing built-in variable types in one call. | 3 |
+| `disable_gtm_built_in_variable` | Disable one unreferenced built-in variable added in the draft. | 3 |
+| `revert_gtm_built_in_variable` | Undo one unreferenced built-in variable addition in the draft. | 3 |
+| `sync_gtm_workspace` | Synchronize with the latest base using the current workspace fingerprint. This can change the draft and expose conflicts. | 5 |
+| `resolve_gtm_workspace_conflict` | Choose `workspace` or `base` for one conflicting entity with its fingerprint. Both sides must exist. | 5 |
+
+### Versions and publication
+
+| Tool | Inputs and behavior | Credits |
+| --- | --- | ---: |
+| `compile_gtm_workspace` | Run Google's native quick preview. It may synchronize the draft. Inspect compiler and conflict results. | 5 |
+| `create_gtm_version` | Provide a name, current workspace fingerprint and optional notes. Includes compilation. Consumes the source workspace and advances the synchronization base without publishing. | 8 |
+| `update_gtm_version` | Change the saved version name or description with its current fingerprint. | 3 |
+| `delete_gtm_version` | Archive an unpublished version that is neither latest nor in use. Supply its current fingerprint. | 3 |
+| `restore_gtm_version` | Restore an archived version to the saved list. It stays unpublished. | 3 |
+| `set_gtm_latest_version` | Set a non-live version as the synchronization base using its fingerprint. Google may create a new version. Check `resulting_version_id`. | 5 |
+| `publish_gtm_version` | Publish a selected active saved version or republish a known-good version for rollback. Each publication is a separate request. | 5 |
+
+Preview publication to obtain `fingerprint` for the target and `expected_live_version_id` and `expected_live_fingerprint` for the live version. All three are required for execution. The container must already have a readable live version. Avoid concurrent publication because the live check and publication are separate operations.
+
+Check `data.status` after each operation. Successful and partial writes incur the listed charges. Previews, no-change results, blocked requests and uncertain outcomes are uncharged. If the outcome is partial or uncertain, stop and inspect the actual state before proceeding. Never retry publication blindly.
+
+For `insufficient_scope`, reconnect the intended profile with the necessary Google permissions. Check the container role separately. For browser testing, see [tracking validation](/tag-manager/tracking-audits).
 
 ## **scan_website_tracking**
 
@@ -239,7 +270,7 @@ This tool has no parameters and does not consume or modify GTM data.
 
 ## **Shared behavior and limits**
 
-- **Inspection vs writes:** The read tools above do not modify GTM. Other exposed draft, version and publishing tools are permission-gated and are not generally available through the standard read-only Google connection.
+- **Scope:** Supported writes apply to web containers. Custom HTML, custom JavaScript, template editing and server-side tagging writes are outside this release.
 - **Google permissions:** Results are limited to resources visible to the selected Google login.
 - **Profiles:** default is used when profile_id is omitted. Non-default profiles require Agency.
 - **Raw data:** include_raw=false is the recommended default. Enable it only when normalized fields are insufficient.
