@@ -16,7 +16,7 @@ https://googleads.hireotto.com/mcp
 | --- | --- |
 | `authenticate_search_console` | Start or renew Search Console authorization |
 | `search_console_resources` | List properties, list submitted sitemaps, or inspect an indexed URL |
-| `get_search_console_performance` | Retrieve clicks, impressions, CTR, and average position |
+| `get_search_console_performance` | Retrieve overall or AI performance, with position where available |
 | `update_search_console_resources` | Add or remove properties, submit or remove sitemaps |
 
 If you have not connected Search Console yet, follow the [Search Console quickstart](/search-console/quickstart).
@@ -63,7 +63,7 @@ Use the resource tool to list sites, accessible properties, submitted sitemaps, 
 
 | Parameter | Required | Default | Accepted value |
 | --- | --: | --- | --- |
-| `action` | Yes | — | `list_sites`, `list_sitemaps`, or `inspect_url` |
+| `action` | Yes | — | `list_sites`, `get_site`, `list_sitemaps`, `get_sitemap`, or `inspect_url` |
 | `site_url` | Conditional | — | A property value returned by `list_sites` |
 | `inspection_url` | Conditional | — | A fully qualified URL under `site_url` |
 | `language_code` | No | `en-US` | A supported BCP 47 language code for URL-inspection messages |
@@ -75,7 +75,9 @@ Use the resource tool to list sites, accessible properties, submitted sitemaps, 
 
 Lists the Search Console properties available to the selected Google login. Each result includes the exact `site_url` and Google's permission level for that property.
 
-Search Console uses two property formats:
+For a platform profile, `list_sites` and `get_site` can return `platform_property.platform` and an optional `platform_property.handle`. Copy the entire `sc-creator-profile:` identifier into `site_url` for profile lookup or performance reports. Platform profiles are read-only. URL inspection and sitemap tools require websites.
+
+Website properties use two formats.
 
 ```text
 sc-domain:example.com
@@ -165,7 +167,7 @@ Each successful write consumes 1 HireOtto credit.
 
 ## Search performance
 
-Use the performance tool for query, page, country, device, date, hour, and search-appearance reporting. It returns clicks, impressions, CTR, and average position for the requested dimensions.
+Use the performance tool for query, page, country, device, date, hour, and search-appearance reporting. Both scopes return clicks, impressions and CTR. Only overall reports can include average position.
 
 ### Required parameters
 
@@ -181,7 +183,8 @@ Search Console interprets reporting dates in Pacific Time. For stable reporting,
 
 | Parameter | Default | Accepted value or range |
 | --- | --- | --- |
-| `dimensions` | `["query"]` | Any supported combination of `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance`, and `brandedClassification`. Pass `[]` for aggregate totals. |
+| `scope` | `overall` | `overall` includes AI performance. `generativeAi` isolates Google generative AI results. |
+| `dimensions` | `["query"]` for overall, `["page"]` for AI | Overall reports support eligible combinations of `query`, `page`, `country`, `device`, `date`, `hour`, `searchAppearance`, and `brandedClassification`. Pass `[]` for aggregate totals. |
 | `search_type` | `web` | `web`, `webMultimodal`, `image`, `video`, `news`, `discover`, or `googleNews` |
 | `dimension_filter_groups` | None | A JSON string, one filter-group object, or an array of filter-group objects |
 | `aggregation_type` | Google default (`auto`) | `auto`, `byPage`, `byProperty`, or the eligible News Showcase option |
@@ -210,7 +213,7 @@ Values outside the supported numeric ranges are normalized to the nearest bounda
 
 Pass an empty dimensions array (`dimensions=[]`) to retrieve aggregate totals without grouping the results.
 
-If dimensions are omitted, HireOtto defaults to `["query"]`.
+Omit dimensions for the scope-specific default or pass `[]` for totals. Discover does not support grouping by device in either scope.
 
 The order of dimensions determines the order of the grouping keys. More granular combinations produce more rows and can increase Search Console query load.
 
@@ -226,7 +229,7 @@ Native branded classification returns `BRANDED` and `NON_BRANDED` values where d
 - `discover` covers Google Discover.
 - `googleNews` covers news.google.com and the Google News app, not the News tab in Google Search.
 
-Multimodal search reporting is distinct from dedicated generative AI search reporting. HireOtto does not currently expose dedicated generative AI metrics. Support is planned when Google makes the relevant data available through its API.
+`search_type` selects the Google surface. `scope` selects overall or AI results within that surface.
 
 ### Filters
 
@@ -391,7 +394,34 @@ HireOtto makes one Search Console request per performance call. Each call suppor
 
 Google returns top rows within its internal reporting limits. Pagination does not guarantee access to every possible Search Console row.
 
-Rows are generally sorted by clicks in descending order. Reports grouped by date are returned chronologically. CTR is returned as a decimal from 0 to 1, and position is the average position supplied by Search Console.
+Rows are generally sorted by clicks in descending order. Reports grouped by date are returned chronologically. CTR is returned as a decimal from 0 to 1, and overall reports include average position where available.
+
+### Compare AI and overall performance
+
+Use `get_search_console_performance` with these example arguments, replacing the property and dates as needed.
+
+```json
+{
+  "site_url": "sc-domain:example.com",
+  "start_date": "2026-11-21",
+  "end_date": "2026-12-18",
+  "search_type": "web",
+  "scope": "generativeAi",
+  "dimensions": [],
+  "data_state": "final",
+  "output_mode": "summary"
+}
+```
+
+Repeat with only `scope` changed to `overall`. Check that the returned aggregation types match. Divide AI clicks by overall clicks, and AI impressions by overall impressions. Never add the two scopes. See the [AI visibility guide](/search-console/ai-visibility) for examples and missing-data handling.
+
+| AI reporting option | Supported values and limits |
+| --- | --- |
+| Search type | `web`, `webMultimodal`, `discover` |
+| Grouping | `page`, `country`, `device` (except Discover), `date`, or `hour` with `hourly_all` |
+| Filters | Page, country or device. Set dates with `start_date` and `end_date`. |
+| Aggregation | Use `auto` for Discover, page grouping or a page filter. News Showcase aggregation is unavailable. |
+| Results | History begins May 18, 2026. AI rows omit position. Query, branded classification and search appearance breakdowns are unavailable. |
 
 ## Practical workflows
 

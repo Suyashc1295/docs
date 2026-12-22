@@ -1,0 +1,55 @@
+---
+title: "Measure Google AI visibility with Search Console"
+sidebarTitle: "AI search visibility"
+description: "Compare Google AI clicks and impressions with overall search performance, find visible pages, and review a verified YouTube profile separately."
+---
+
+How many of your Google Search clicks came from generative AI experiences? Search Console includes those clicks in its overall totals. Ask for the AI subset and the overall total for the same property and period, then divide one by the other.
+
+## Get your first comparison
+
+[Connect Search Console](/search-console/quickstart) through HireOtto’s Google Ads connector. Authorize Search Console separately. If you already have access, use the exact property returned by your connected account.
+
+<Prompt description="Use the Search Console AI visibility skill for sc-domain:example.com. For the last 28 complete days ending four days ago, compare Google AI and overall web search. Show clicks, impressions, CTR and the percentage of overall clicks and impressions from AI. Use finalized property totals and stop after the comparison." actions={["copy"]}>
+</Prompt>
+
+Replace `sc-domain:example.com` with your property. The `search-console-ai-visibility` skill uses Pacific calendar dates and leaves four days for reporting delays. It starts with two reports. If your AI client cannot load skills, ask it to run the two reports in the [tools reference](/search-console/tools-reference#compare-ai-and-overall-performance) directly.
+
+## Read the results
+
+Suppose Search Console returns these totals for one website over the same 28 days.
+
+| Metric | Overall web search | Google AI |
+| --- | ---: | ---: |
+| Clicks | 200 | 10 |
+| Impressions | 20,000 | 2,000 |
+| CTR | 1% | 0.5% |
+
+- **5% of clicks came from AI** because 10 of the 200 clicks were AI clicks. The total stays at 200.
+- **10% of impressions came from AI** because 2,000 of the 20,000 impressions were AI impressions.
+- **AI CTR was 0.5%** because those 2,000 AI impressions generated 10 clicks.
+
+These percentages describe your property’s own results. They cannot tell you how often Google showed your site across all AI answers in your market. The gap between click and impression contributions gives you a reason to look at individual pages. It does not establish why visitors clicked.
+
+## Find pages to investigate
+
+<Prompt description="For the same property and dates, show up to ten pages with Google AI web impressions. Include clicks, impressions and CTR. Flag pages with high visibility but few clicks, and suggest one follow-up check. Do not infer queries or rankings." actions={["copy"]}>
+</Prompt>
+
+Search Console returns top rows. Use the property totals for the comparison above. Summing the visible pages can give a different result. To investigate one page, apply the same page filter to both reports and check that their aggregation matches.
+
+## Review a YouTube profile
+
+<Prompt description="List my Search Console properties. Find my verified YouTube profile and confirm its handle. Using its exact property ID, compare AI and overall web search totals for the same period as my website. Keep the two properties separate." actions={["copy"]}>
+</Prompt>
+
+This measures how the profile’s content appeared on Google. For views and watch time inside YouTube, use YouTube Analytics. If more than one profile matches, confirm the exact ID first. Platform profiles support discovery and reporting. URL inspection, sitemap operations and property changes require a website property.
+
+## Check the comparison before acting
+
+- **Dates.** AI history starts May 18, 2026. Compare only days available to both reports. For trends, compare equal periods with the same weekday mix.
+- **Surface.** Keep web, multimodal web and Discover separate. Match the property, dates, filters, search type and aggregation within each pair.
+- **Missing results.** Zero AI clicks with positive overall clicks means 0% click contribution. An empty response or zero overall clicks leaves that percentage unavailable. Check the dates, filters and pagination first.
+- **Limits.** AI reports omit queries and average position. Use [rank tracking](/guides/google-search-console) for overall query performance. These reports cannot identify individual prompts, citations in other assistants or the cause of a change.
+
+See [Google’s release notes](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms) and the [Search Console tools reference](/search-console/tools-reference) for reporting options.

@@ -64,6 +64,7 @@
             "pages": [
               "guides/google-search-console",
               "search-console/quickstart",
+              "search-console/ai-visibility",
               "search-console/tools-reference"
             ]
           },
