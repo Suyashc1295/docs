@@ -163,7 +163,7 @@ Deletion requires explicit user approval for the specific resource. Use `search_
 
 Adding a property does not guarantee ownership verification. Sitemap submission does not guarantee indexing. Removing a sitemap or property does not remove URLs from Google Search.
 
-Each successful write consumes 1 HireOtto credit.
+Successful writes use credits.
 
 ## Search performance
 
@@ -475,13 +475,7 @@ Keep the date range, property, search type, filters, dimensions, and aggregation
 
 ## Credit consumption
 
-| Operation | Credits per successful call |
-| --- | --- |
-| Authentication | 0 |
-| Property and sitemap reads | 1 |
-| Property and sitemap writes | 1 |
-| URL inspection | 2 |
-| Search performance reporting | 5 |
+Authentication is free. Property and sitemap operations, URL inspections and performance reports consume credits.
 
 Reading the built-in rank tracking skill itself does not consume credits. Its reporting calls follow the normal tool pricing.
 

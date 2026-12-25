@@ -224,7 +224,7 @@ Changing the attribution model in a reporting request does not change the proper
 <Prompt description="For GA4 property PROPERTY_ID, use one native Core batch to compare the previous 28 complete days with the preceding 28 days. Retrieve property-level sessions, active users, engaged sessions and key events in the first report, and the same metrics by session default channel group in the second. Preserve period labels and identify the largest changes." actions={["copy"]}>
 </Prompt>
 
-A two-report batch costs 10 reporting credits. Batching reduces round trips, not per-report cost. Do not sum active users across channels to reproduce the property-level total.
+Each report in a batch counts separately toward usage.
 
 ### Compare performance using pivot reports
 
@@ -253,13 +253,7 @@ The default workflow starts with property-level totals and acquisition-channel p
 
 Baseline metrics include sessions, active users, engaged sessions, key events and session key-event rate. Investigate the largest material change using at most two additional constituent reports when needed. Inspect configuration once if timezone or measurement settings warrant it.
 
-| Workflow stage | Credits |
-| --- | --- |
-| Two baseline reports | 10 |
-| Up to two additional reports | 5 each |
-| Optional configuration inspection | 2 |
-
-The default reporting budget is 10–20 credits, plus optional configuration and necessary discovery, metadata or compatibility calls. This is a workflow instruction, not a server-enforced spending limit.
+The workflow limits guide the review. They do not enforce a spending cap. Discovery, metadata and compatibility checks may use additional credits.
 
 Configuration establishes what is configured; reports establish what GA4 observed. Neither proves the business outcome. Unusual traffic does not prove bot activity, and key events do not necessarily represent qualified conversions.
 
