@@ -38,7 +38,7 @@ Refresh accounts for `xyz@gmail.com`.
 
 ## Account hygiene
 
-`account_review` runs one read-only check at a time. Each successful check costs 3 credits. These checks are available with core Google Ads access.
+`account_review` runs one read-only check at a time. These checks are available with core Google Ads access.
 
 **What you can check**
 
@@ -60,7 +60,7 @@ Refresh accounts for `xyz@gmail.com`.
 Review auto-tagging and auto-apply subscriptions for account [CUSTOMER_ID]. Report the current settings without making changes.
 ```
 
-**Applying a fix changes the account.** The separate `apply_account_fixes` tool enables auto-tagging with `review_autotagging` or disables supported auto-apply subscriptions with `review_autoapply`. Each successful change costs 3 credits. Use this only after reviewing the settings and deciding to change them.
+**Applying a fix changes the account.** The separate `apply_account_fixes` tool enables auto-tagging with `review_autotagging` or disables supported auto-apply subscriptions with `review_autoapply`. Use this only after reviewing the settings and deciding to change them.
 
 ```text
 Enable auto-tagging for account [CUSTOMER_ID].
@@ -82,7 +82,7 @@ Review the conversion tracking setup for Google Ads account [CUSTOMER_ID]. Check
 
 ## Discovery & listing
 
-Use `list_search_ads_entities` to inspect existing settings before requesting a change. Each successful lookup below costs 1 credit.
+Use `list_search_ads_entities` to inspect existing settings before requesting a change.
 
 | What to inspect | Read actions |
 | --- | --- |
@@ -1055,7 +1055,7 @@ Use primary status – not the legacy include-in-conversions field – to contro
 - The connected Google user lacks permission to make the change.
 - The tag or offline upload pipeline has not been implemented; creating the action alone does not solve measurement.
 
-For creating or modifying the underlying measured events, see [Conversion action management](https://docs.hireotto.com/google-ads/conversion-actions).
+For creating or modifying the underlying measured events, see [Conversion action management](/guides/manage-google-ads-conversion-actions).
 
 ### Conversion goals
 

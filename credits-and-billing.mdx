@@ -49,7 +49,7 @@ Core access is available on the free trial, Starter, Pro, and Agency. The scope 
 - **Google Analytics**: discover properties, inspect measurement configuration, analyze acquisition and conversion attribution, run native batch and pivot reports, explore funnels, review website performance and retrieve realtime data. GA4 remains read-only and in beta.
 - **LinkedIn Ads:** Analyze performance, explore targeting, manage supported image assets, create campaign objects as drafts, and make supported changes. Available in beta, subject to your connected LinkedIn account and Page permissions.
 
-The [HireOtto Marketing Skills plugin for Claude](/setup/marketing-skills) uses your existing plan. One request can trigger multiple billable calls. For example, a budget lookup and an auto-tagging check cost 1 + 3 = 4 credits.
+The [HireOtto Marketing Skills plugin for Claude](/setup/marketing-skills) uses your existing plan. One request can trigger multiple billable calls.
 
 Dedicated Google Ads audit tools and multiple connected Google profiles require Agency. Starter and Pro can use core reporting tools and built-in GA4 and Search Console review workflows. LinkedIn Ads beta is included in all current plans, subject to the same credit limits and applicable platform permissions.
 
@@ -69,18 +69,7 @@ When a limited plan reaches its credit allowance, credit-consuming actions stop 
 
 ## Google Analytics reporting credits
 
-| GA4 operation | Credits |
-| --- | --- |
-| Account and property discovery | 1 |
-| Configuration inspection | 2 |
-| Reporting metadata | 1 |
-| Compatibility check | 1 |
-| Standard or conversion report | 5 |
-| Native batch or pivot reporting | 5 per constituent report |
-| Funnel exploration | 5 including both subreports |
-| Realtime report | 5 |
-
-Batching reduces round trips, not per-report cost. The performance review skill starts with two baseline reports (10 credits) and allows up to two optional reports (20 reporting credits total), plus one optional configuration inspection (2 credits). Necessary discovery, metadata and compatibility calls can add cost. This workflow budget is not a server-enforced spending limit.
+GA4 counts each report in a batch separately. A funnel request includes both subreports. A performance review starts with two reports and can add up to two more plus a configuration check. Discovery, metadata and compatibility checks can also use credits. These workflow limits do not enforce a spending cap.
 
 CSV generation and internal standard-report pagination do not add separate reporting charges. See the [GA4 tools reference](/google-analytics/tools-reference).
 
@@ -127,11 +116,11 @@ If the new plan does not appear, refresh or reconnect your HireOtto server and c
 
 ## Plan features explained
 
-**Google Ads account checks** Core access includes individual `account_review` checks for auto-tagging, auto-apply subscriptions, conversion tracking, disapproved ads, and negative keywords. Each successful check costs 3 credits. Applying a supported fix is a separate action costing 3 credits.
+**Google Ads account checks** Core access includes individual `account_review` checks for auto-tagging, auto-apply subscriptions, conversion tracking, disapproved ads, and negative keywords. A supported fix is a separate billable action.
 
 **Google Tag Manager writes**
 
-Creating or updating a workspace costs 3 credits. Each supported entity change, including deletion or revert, also costs 3 credits. These charges apply to successful and partial writes. Workspace sync, conflict resolution, native compilation, setting a latest version, and publication each cost 5 credits. Saving a version costs 8 credits. Other saved-version metadata/archive/restore operations cost 3 credits. State-only previews with `validate_only=true`, no-change and rejected writes are uncharged. Read operations are billed separately. A publish and an explicitly requested rollback are separate 5-credit operations. See the [complete GTM write reference](/tag-manager/tools-reference#write-tools) for costs, prerequisites and limitations.
+Successful and partial writes use credits. State-only previews with `validate_only=true`, rejected writes and operations that make no change are uncharged. Reads, publication and rollback are billed separately. See the [GTM write reference](/tag-manager/tools-reference#write-tools) for prerequisites and limitations.
 
 **Google Ads audits (Agency only)** The daily operations, weekly optimization, and account health audits combine multiple checks into a structured review.
 

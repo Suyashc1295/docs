@@ -194,31 +194,31 @@ Use these operations on a web container. Specify `account_id` and `container_id`
 
 ### Workspace and entity changes
 
-| Tool | Inputs and behavior | Credits |
-| --- | --- | ---: |
-| `create_gtm_workspace` | Supply a name and optional description. Check the returned ID if the workspace already exists. | 3 |
-| `update_gtm_workspace` | Update the name or description using the current fingerprint. | 3 |
-| `create_gtm_entity` | Set `entity_type` to tag, trigger, variable or folder and provide native `configuration`. Use real IDs for dependencies. | 3 |
-| `update_gtm_entity` | Supply the entity type, ID, fingerprint and configuration. Omitted top-level fields stay intact. Supplied arrays and objects replace the entire field. Renaming and type changes are unsupported. | 3 |
-| `delete_gtm_entity` | Remove an unreferenced entity. Specify its origin and current fingerprint. Avoid concurrent edits during deletion. | 3 |
-| `revert_gtm_entity` | Revert an unreferenced change. For inherited entities, specify `entity_origin="inherited"` and `expected_base_version_id`. Check for a partial result if the actual workspace base differs. | 3 |
-| `manage_gtm_built_in_variables` | Enable up to 20 missing built-in variable types in one call. | 3 |
-| `disable_gtm_built_in_variable` | Disable one unreferenced built-in variable added in the draft. | 3 |
-| `revert_gtm_built_in_variable` | Undo one unreferenced built-in variable addition in the draft. | 3 |
-| `sync_gtm_workspace` | Synchronize with the latest base using the current workspace fingerprint. This can change the draft and expose conflicts. | 5 |
-| `resolve_gtm_workspace_conflict` | Choose `workspace` or `base` for one conflicting entity with its fingerprint. Both sides must exist. | 5 |
+| Tool | Inputs and behavior |
+| --- | --- |
+| `create_gtm_workspace` | Supply a name and optional description. Check the returned ID if the workspace already exists. |
+| `update_gtm_workspace` | Update the name or description using the current fingerprint. |
+| `create_gtm_entity` | Set `entity_type` to tag, trigger, variable or folder and provide native `configuration`. Use real IDs for dependencies. |
+| `update_gtm_entity` | Supply the entity type, ID, fingerprint and configuration. Omitted top-level fields stay intact. Supplied arrays and objects replace the entire field. Renaming and type changes are unsupported. |
+| `delete_gtm_entity` | Remove an unreferenced entity. Specify its origin and current fingerprint. Avoid concurrent edits during deletion. |
+| `revert_gtm_entity` | Revert an unreferenced change. For inherited entities, specify `entity_origin="inherited"` and `expected_base_version_id`. Check for a partial result if the actual workspace base differs. |
+| `manage_gtm_built_in_variables` | Enable up to 20 missing built-in variable types in one call. |
+| `disable_gtm_built_in_variable` | Disable one unreferenced built-in variable added in the draft. |
+| `revert_gtm_built_in_variable` | Undo one unreferenced built-in variable addition in the draft. |
+| `sync_gtm_workspace` | Synchronize with the latest base using the current workspace fingerprint. This can change the draft and expose conflicts. |
+| `resolve_gtm_workspace_conflict` | Choose `workspace` or `base` for one conflicting entity with its fingerprint. Both sides must exist. |
 
 ### Versions and publication
 
-| Tool | Inputs and behavior | Credits |
-| --- | --- | ---: |
-| `compile_gtm_workspace` | Run Google's native quick preview. It may synchronize the draft. Inspect compiler and conflict results. | 5 |
-| `create_gtm_version` | Provide a name, current workspace fingerprint and optional notes. Includes compilation. Consumes the source workspace and advances the synchronization base without publishing. | 8 |
-| `update_gtm_version` | Change the saved version name or description with its current fingerprint. | 3 |
-| `delete_gtm_version` | Archive an unpublished version that is neither latest nor in use. Supply its current fingerprint. | 3 |
-| `restore_gtm_version` | Restore an archived version to the saved list. It stays unpublished. | 3 |
-| `set_gtm_latest_version` | Set a non-live version as the synchronization base using its fingerprint. Google may create a new version. Check `resulting_version_id`. | 5 |
-| `publish_gtm_version` | Publish a selected active saved version or republish a known-good version for rollback. Each publication is a separate request. | 5 |
+| Tool | Inputs and behavior |
+| --- | --- |
+| `compile_gtm_workspace` | Run Google's native quick preview. It may synchronize the draft. Inspect compiler and conflict results. |
+| `create_gtm_version` | Provide a name, current workspace fingerprint and optional notes. Includes compilation. Consumes the source workspace and advances the synchronization base without publishing. |
+| `update_gtm_version` | Change the saved version name or description with its current fingerprint. |
+| `delete_gtm_version` | Archive an unpublished version that is neither latest nor in use. Supply its current fingerprint. |
+| `restore_gtm_version` | Restore an archived version to the saved list. It stays unpublished. |
+| `set_gtm_latest_version` | Set a non-live version as the synchronization base using its fingerprint. Google may create a new version. Check `resulting_version_id`. |
+| `publish_gtm_version` | Publish a selected active saved version or republish a known-good version for rollback. Each publication is a separate request. |
 
 Preview publication to obtain `fingerprint` for the target and `expected_live_version_id` and `expected_live_fingerprint` for the live version. All three are required for execution. The container must already have a readable live version. Avoid concurrent publication because the live check and publication are separate operations.
 

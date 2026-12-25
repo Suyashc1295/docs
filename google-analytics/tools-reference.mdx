@@ -180,7 +180,7 @@ An overall successful tool response does not mean every individual section succe
 
 ### Access and usage
 
-Each accepted configuration inspection costs 2 HireOtto credits, including responses containing section-level errors. There are no CSV export parameters.
+Each accepted configuration inspection uses credits, including responses containing section-level errors. There are no CSV export parameters.
 
 The tool does not retrieve Measurement Protocol secrets, manage user access, or search configuration change history. Google's change-history endpoint requires broader OAuth permissions than HireOtto's current read-only GA4 connection.
 
@@ -208,7 +208,7 @@ Use `report_type: conversion` before building a conversion attribution report. C
 <Prompt description="For GA4 property `PROPERTY_ID`, retrieve conversion reporting metadata. List available conversion action IDs, their names where available, and advertising-related dimensions and metrics. Do not run a report yet." actions={["copy"]}>
 </Prompt>
 
-Each metadata request costs 1 HireOtto credit.
+Metadata requests use credits.
 
 <Prompt description="Search metadata for property `PROPERTY_ID` for landing-page fields. Show current API names and descriptions, with a limit of 100 per list." actions={["copy"]}>
 </Prompt>
@@ -236,7 +236,7 @@ This tool accepts dimension and metric names together with optional dimension an
 
 It does not validate an entire report request, date ranges, business interpretation, conversion attribution eligibility, pivot structure, funnel steps, or realtime field combinations.
 
-Each compatibility check costs 1 HireOtto credit.
+Compatibility checks use credits.
 
 ## Run GA4 Report
 
@@ -283,7 +283,7 @@ Standard Core reports use the v1beta Data API. Including `conversionSpec` routes
 
 See Google's [Core report request reference](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport) for native field shapes and restrictions.
 
-Each successful standard or conversion report costs 5 HireOtto credits, including internal pagination.
+Each successful standard or conversion report uses credits, including internal pagination.
 
 Dates are inclusive. Standard dates can be `YYYY-MM-DD`, `NdaysAgo`, `yesterday`, or `today`; relative dates use the property’s reporting timezone. Up to four date ranges are supported. For 28 complete days, use `28daysAgo` through `yesterday`; ending at `today` includes the current partial day. See [date-range rules](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/DateRange).
 
@@ -392,7 +392,7 @@ Example native request:
 
 An empty `conversionActions` list requests reporting without an explicit conversion-action selection. To restrict the report, use action IDs returned by conversion metadata.
 
-For a last-click comparison, submit a separate request using `LAST_CLICK`. Each successful report costs 5 credits.
+For a last-click comparison, submit a separate request using `LAST_CLICK`. Each successful report is billed separately.
 
 Conversion reporting is subject to property eligibility and Google's supported fields. The Core compatibility checker and native beta batch reporting do not validate or execute conversion attribution requests.
 
@@ -524,16 +524,6 @@ When CSV output is requested, each constituent report receives its own export wh
 
 ### Usage and limitations
 
-Each successful constituent report costs 5 HireOtto credits.
-
-| Reports in a batch | Credits |
-| --- | --- |
-| 1 | 5 |
-| 2 | 10 |
-| 3 | 15 |
-| 4 | 20 |
-| 5 | 25 |
-
 Native batching reduces tool calls and API round trips. It does not reduce the per-report credit cost.
 
 All reports in the batch must use the same property. Conversion attribution requests containing `conversionSpec` are not supported by this beta endpoint; use `run_ga4_report` for those requests.
@@ -609,7 +599,7 @@ Breakdown and next-action limits can restrict coverage independently.
 
 CSV output creates separate exports for the funnel table and visualization when rows exist. Each export contains only collected rows.
 
-A successful funnel request costs 5 HireOtto credits in total, including both subreports. The request does not create or save an exploration in the GA4 interface.
+A single funnel request covers both subreports. The request does not create or save an exploration in the GA4 interface.
 
 For practical examples and interpretation guidance, see [Build GA4 funnel explorations with AI](/google-analytics/funnel-exploration).
 
@@ -685,19 +675,9 @@ If there are no collected rows, no CSV is generated. In CSV-only mode, empty inl
 
 Download signed exports before expiry. Rerunning a report generates a new result, which may differ from the original. Treat export links and downloaded Analytics data as sensitive.
 
-## GA4 tool credit costs
+## GA4 credit usage
 
-| Operation | HireOtto credits |
-| --- | --- |
-| List accounts and properties | 1 |
-| Inspect property configuration | 2 |
-| Retrieve Core or conversion metadata | 1 |
-| Check Core report compatibility | 1 |
-| Run a standard or conversion report | 5 |
-| Run native batch or pivot reports | 5 per constituent report |
-| Run a funnel exploration | 5, including both subreports |
-| Run a realtime report | 5 |
-| Check billing status | 0 |
+Discovery, configuration, metadata, compatibility checks and reports use credits. Each report in a batch counts separately. Checking billing status is free.
 
 CSV generation within a reporting request does not add a separate reporting charge. Standard-report internal pagination also does not add a separate charge.
 
@@ -727,7 +707,7 @@ The default workflow uses:
 2. Up to two additional constituent reports when a material finding requires investigation.
 3. One optional configuration inspection when timezone or measurement settings need clarification.
 
-The baseline costs 10 reporting credits. The default investigation budget allows up to 20 reporting credits, plus 2 credits for the optional configuration inspection. Property discovery and essential metadata or compatibility requests are additional when needed.
+The baseline and any additional reports use credits. Configuration, property discovery, metadata and compatibility checks can add to the total.
 
 These are workflow instructions, not server-enforced investigation limits. Clients that cannot retrieve the skill may use a different reporting sequence.
 

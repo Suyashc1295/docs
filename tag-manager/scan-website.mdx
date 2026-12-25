@@ -47,7 +47,7 @@ Use `additional_urls` to force known pages into the scan—for example, a thank-
 | `additional_urls` | No | None | A list of page URLs | Pages to add after discovery. The final deduplicated scan still cannot exceed 10 URLs. |
 | `timeout_seconds` | No | `10` | Integer from `3` to `30` | Per-request timeout for sitemap, discovery, and page fetches. |
 
-The scan costs one HireOtto credit per URL in the final deduplicated list. A six-page scan normally costs six credits; a ten-page scan costs ten. Agency includes unlimited usage subject to fair-use limits.
+Scans use credits for each URL in the final deduplicated list. Agency includes unlimited usage subject to fair-use limits.
 
 <Prompt description="Scan https://example.com across up to 10 automatically discovered pages. Allow up to 20 seconds for each request. Return a page-by-page tracking inventory and a cross-page summary. Do not change anything." actions={["copy"]}>
 </Prompt>
