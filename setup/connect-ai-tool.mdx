@@ -20,8 +20,8 @@ Add only the servers you need. Each server is a separate MCP connection, while S
 | --- | --- |
 | Use Google Ads or access Search Console | [Google Ads in Claude](https://claude.ai/directory/hireotto-google-ads-mcp) or [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176) |
 | Review LinkedIn campaigns | [LinkedIn Ads in Claude](https://claude.ai/directory/hireotto-linkedin-ads-mcp) |
-| Analyze GA4 data | [Google Analytics in Claude](https://claude.ai/directory/hireotto-google-analytics-mcp) |
-| Inspect or update a GTM container | [Google Tag Manager in Claude](https://claude.ai/directory/hireotto-google-tag-manager-mcp) |
+| Analyze GA4 data | [Google Analytics in Claude](https://claude.ai/directory/hireotto-google-analytics-mcp) or [HireOtto Analytics](https://chatgpt.com/plugins/plugin_asdk_app_6ae2fd00a9b08191b0e945fb75b7ca4b) |
+| Inspect a GTM container | [Google Tag Manager in Claude](https://claude.ai/directory/hireotto-google-tag-manager-mcp) or [HireOtto Tag Manager](https://chatgpt.com/plugins/plugin_asdk_app_6ae2fb2716d48191ba371f38f2d966d6) |
 
 Select **Connect** and sign in to HireOtto. Then [authorize the marketing platform](#complete-the-platform-connection). If you already connected through a listing, skip manual setup for that server.
 
@@ -87,7 +87,7 @@ Use these manual steps if a listing is unavailable or your workspace requires a 
 
 ## ChatGPT
 
-For Google Ads, use [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176). For another server, use a custom connection if your workspace allows it.
+For Google Ads, use [Google Ads in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a969ba95e5c8191a592a86dacc36176). For GA4, open [HireOtto Analytics](https://chatgpt.com/plugins/plugin_asdk_app_6ae2fd00a9b08191b0e945fb75b7ca4b). For GTM, open [HireOtto Tag Manager](https://chatgpt.com/plugins/plugin_asdk_app_6ae2fb2716d48191ba371f38f2d966d6). Choose **Connect** and sign in. For LinkedIn Ads, use the custom setup below if your workspace allows it.
 
 1. In ChatGPT settings, open Apps or Plugins and enable developer mode if required.
 2. Choose the option to create a custom app or plugin and paste the server URL.
@@ -114,7 +114,13 @@ HireOtto is hosted remotely, so do not configure it as a local command or stdio 
 
 # Complete the platform connection
 
-Connecting the MCP server and connecting the marketing platform are two separate steps. First your AI client connects to HireOtto. Then a HireOtto authentication tool connects the specific Google or LinkedIn service and saves the access granted by that identity.
+After signing in to HireOtto, return to your AI client and ask to connect the platform. Open the link your assistant provides.
+
+On first setup, accept the Terms of Use and Privacy Policy before continuing to Google or LinkedIn. Personalised onboarding and product updates (including the newsletter) are separate, optional choices. Both start unchecked. HireOtto saves your choices before redirecting you. If you’ve completed this step before, you can go straight to platform authorization.
+
+After granting access, select **Finish Setup** to save the connection. Closing the page earlier leaves a new connection incomplete. If you were reconnecting, your previous credentials stay in place.
+
+Available tools vary by client. Check which actions your connection offers before requesting a GTM edit or publication.
 
 ## Google Ads
 
