@@ -14,7 +14,9 @@ You do not need a Google Cloud project, API key, JSON credential file, terminal,
 
 ## **Connect the MCP server**
 
-Add a new remote MCP connection in your AI client and use:
+Open [HireOtto Tag Manager](https://chatgpt.com/plugins/plugin_asdk_app_6ae2fb2716d48191ba371f38f2d966d6) in ChatGPT or [Google Tag Manager in Claude](https://claude.ai/directory/hireotto-google-tag-manager-mcp). Select **Connect**, sign in and proceed to authorization below. Check the tools available in your client before requesting changes.
+
+For manual setup, add a remote MCP connection using this URL:
 
 ```text
 https://tagmanager.hireotto.com/mcp
@@ -29,10 +31,10 @@ Client menus change over time. Look for **Apps**, **Connectors**, **Tools**, **I
 Connecting the MCP server and connecting Google Tag Manager are two separate steps. Seeing HireOtto’s tools confirms the first connection only.
 
 1. Ask your AI client: _“Connect my Google Tag Manager account.”_
-2. Open the authorization link returned by HireOtto.
+2. Open the authorization link. On your first connection, [review HireOtto’s terms and optional email preferences](/setup/connect-ai-tool#complete-the-platform-connection) before signing in to the platform.
 3. Choose the Google login that has access to the required GTM accounts and containers.
 4. Review the Google permissions for inspection, workspace edits, version management and publication. Grant the permissions you need.
-5. Accept HireOtto’s Terms of Use and Privacy Policy to finish the connection. Product-update emails remain optional.
+5. Select **Finish Setup**.
 6. Close the confirmation window and return to your AI client.
 
 Already connected? Ask your assistant to run `authenticate_tag_manager` again for the same profile. Review the grants on the completion screen. Existing read-only connections still work for inspections. Never paste passwords or tokens into chat.

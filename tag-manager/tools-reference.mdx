@@ -230,13 +230,13 @@ For `insufficient_scope`, reconnect the intended profile with the necessary Goog
 
 Scans public website HTML for tracking identifiers and likely conversion points. The tool starts from the supplied URL, uses sitemap discovery when possible, and falls back to links found on the homepage. It prioritizes pages such as contact, booking, demo, pricing, checkout, and confirmation pages.
 
-This tool requires a connected HireOtto server and eligible plan access, but it does not require a Google Tag Manager platform connection because it reads publicly served HTML.
+New users must finish connecting Google Tag Manager before scanning. The scan reads public HTML, so you do not need access to the target site’s GTM container. Only successfully scanned pages count toward credit usage.
 
 | Parameter | Required | Default | Accepted values and behavior |
 | :-- | :-- | :-- | :-- |
 | url | Yes | — | Public HTTP or HTTPS website URL. A missing scheme is treated as HTTPS. |
 | max_pages | No | 6 | Maximum automatically selected pages. Range: 1–10. |
-| additional_urls | No | None | Force-includes pages discovery may miss, such as an unlinked thank-you page. The final deduplicated scan is capped at 10 URLs. |
+| additional_urls | No | None | Appends pages after discovery, space permitting, such as an unlinked thank-you page. The final deduplicated scan is capped at 10 URLs. |
 | timeout_seconds | No | 10 | Per-request timeout. Range: 3–30 seconds. |
 
 ### **Signals returned**

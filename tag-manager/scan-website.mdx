@@ -20,7 +20,7 @@ You need:
 - A public `http://` or `https://` website URL
 - An eligible HireOtto plan with enough credits for the pages you want to scan
 
-The website scan is available on Free, Starter, Pro, and Agency. It does not require access to the site's GTM account because it inspects public pages rather than a Google Tag Manager container. Other GTM tools still require Google authorization.
+The website scan is available on Free, Starter, Pro, and Agency. New users must finish connecting Google Tag Manager before scanning. The scan reads public HTML, so you do not need access to the target site’s GTM container.
 
 <Prompt description="Scan https://example.com for tracking signals. Discover the most important pages automatically, scan the default number of pages, and summarize the GTM, GA4, Google Ads, forms, booking, consent, and JavaScript-framework signals you find. Do not change anything." actions={["copy"]}>
 </Prompt>
@@ -33,9 +33,9 @@ HireOtto looks for page URLs in declared sitemaps first. If it cannot find usabl
 
 The base URL is always included in the automatically selected set. Discovery is a convenience, not a complete crawl: unlinked pages, pages omitted from sitemaps, protected journeys, and JavaScript-generated links can be missed.
 
-Use `additional_urls` to force known pages into the scan—for example, a thank-you page that is not linked publicly. Automatically discovered pages are added first, then additional URLs, and the final deduplicated list is capped at 10. If you need room for forced URLs, set `max_pages` below 10.
+`additional_urls` appends pages after discovery. The deduplicated list stops at ten URLs. Lower `max_pages` to leave room for added pages and verify which URLs appear in the results.
 
-<Prompt description="Scan https://example.com and force-include https://example.com/contact and https://example.com/thank-you. Scan no more than 8 pages in total, summarize tracking coverage by page, and do not change anything." actions={["copy"]}>
+<Prompt description="Scan https://example.com and request inclusion of https://example.com/contact and https://example.com/thank-you. Scan no more than 8 pages in total, summarize tracking coverage by page, and do not change anything." actions={["copy"]}>
 </Prompt>
 
 ## Parameters and defaults
@@ -47,7 +47,7 @@ Use `additional_urls` to force known pages into the scan—for example, a thank-
 | `additional_urls` | No | None | A list of page URLs | Pages to add after discovery. The final deduplicated scan still cannot exceed 10 URLs. |
 | `timeout_seconds` | No | `10` | Integer from `3` to `30` | Per-request timeout for sitemap, discovery, and page fetches. |
 
-Scans use credits for each URL in the final deduplicated list. Agency includes unlimited usage subject to fair-use limits.
+Only successfully scanned pages use credits. Agency includes unlimited usage subject to fair-use limits.
 
 <Prompt description="Scan https://example.com across up to 10 automatically discovered pages. Allow up to 20 seconds for each request. Return a page-by-page tracking inventory and a cross-page summary. Do not change anything." actions={["copy"]}>
 </Prompt>
@@ -132,7 +132,7 @@ Use both read-only tools to compare what is configured with what appears in publ
 - **Fetch failures:** Timeouts, DNS failures, blocks, authentication walls, and other request errors can prevent a page from being read. Successful pages can still be returned alongside failed ones.
 - **HTTP responses:** A fetched error page can still contain HTML. Check each page's HTTP status and final URL before interpreting detected signals.
 - **Heuristic detection:** Provider, framework, consent, and duplicate-install signals are evidence for review, not definitive implementation diagnoses.
-- **Credits:** Credits are charged for URLs in the final scan list, including pages that later fail to fetch.
+- **Partial scans:** Check the status of each page. Failed fetches do not use credits.
 
 <Prompt description="Scan https://example.com with the default settings. For every URL, show the HTTP status, final URL, whether the fetch succeeded, and the tracking signals found. Keep failed or redirected pages visible and explain how each one affects confidence. Do not change anything." actions={["copy"]}>
 </Prompt>
